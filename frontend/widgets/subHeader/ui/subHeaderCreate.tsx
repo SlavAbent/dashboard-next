@@ -10,6 +10,10 @@ import type { BoardViewMode } from '@/entities/board';
 import { useViewStore } from '@/entities/board/model/list.store';
 import type { NavigationMenuItem } from '@/entities/navigation';
 import { CalendarNavigation } from '@/features/calendarNavigation';
+import {
+  AddWidgetsButton,
+  DashboardLockButton,
+} from '@/features/dashboardWidgets';
 import { TaskFilters } from '@/features/taskFilters';
 import { formatedTitle } from '@/shared/config/formattedTitle';
 import { RouteKey, routeToKeyMap } from '@/shared/config/routeMapping';
@@ -40,6 +44,7 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
   const showProfileDropdown =
     pageKey === RouteKey.HOME || pageKey === RouteKey.DASHBOARD;
   const showCalendarNavigation = pageKey === RouteKey.CALENDAR;
+  const showAddWidgets = pageKey === RouteKey.DASHBOARD;
 
   const handleFilterClick = (id: string, name: BoardViewMode) => {
     setActiveFilterId(id);
@@ -95,6 +100,12 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
       {hasFilters && (
         <div className="w-full overflow-x-auto md:w-auto">
           <TaskFilters />
+        </div>
+      )}
+      {showAddWidgets && (
+        <div className="flex shrink-0 items-center gap-2">
+          <DashboardLockButton />
+          <AddWidgetsButton />
         </div>
       )}
     </div>

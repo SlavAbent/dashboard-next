@@ -6,8 +6,8 @@ import { useEffect, useState } from 'react';
 
 import { DashboardCard } from './dashboardCard';
 
-const RING_SIZE = 128;
-const RING_STROKE_WIDTH = 12;
+const RING_SIZE = 112;
+const RING_STROKE_WIDTH = 10;
 
 type AnimatedRingProps = {
   percent: number;
@@ -49,8 +49,8 @@ const TaskProgressRing = ({
   percent,
   className,
 }: TaskProgressRingProps) => (
-  <div className="flex flex-col items-center gap-2">
-    <div className="relative flex h-32 w-32 shrink-0 items-center justify-center">
+  <div className="flex min-w-0 flex-col items-center gap-2">
+    <div className="relative flex size-28 shrink-0 items-center justify-center">
       <AnimatedRing percent={percent} className={className} />
       <span className="absolute text-sm font-semibold tabular-nums">
         {formatTaskCount(count)}
@@ -77,7 +77,7 @@ export const TaskProgressCardClient = ({
     <DashboardCard
       title="Tasks progress"
       contentClassName="items-center justify-center">
-      <div className="flex items-center justify-center gap-6">
+      <div className="flex min-w-0 items-center justify-center gap-3 sm:gap-6">
         <TaskProgressRing
           label="Done"
           count={doneCount}
