@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { cn } from '@lib/cn';
 import { PlusIcon } from 'lucide-react';
 import type { DragEvent } from 'react';
@@ -34,7 +35,17 @@ export const CalendarFolderItem = ({
       onDrop={handleDrop}
       title="Drop a task here to move it into this folder"
       className={cn(
-        'flex min-w-0 shrink-0 items-stretch rounded-sm border text-xs shadow-sm transition-colors',
+        tw`
+          flex
+          min-w-0
+          shrink-0
+          items-stretch
+          rounded-sm
+          border
+          text-xs
+          shadow-sm
+          transition-colors
+        `,
         calendarItemPriorityClass[folder.priority]
       )}>
       <button
@@ -52,7 +63,20 @@ export const CalendarFolderItem = ({
         type="button"
         aria-label={`Add task to ${folder.title}`}
         onClick={() => onCreateTask(folder.id)}
-        className="hover:bg-background/40 focus-visible:ring-ring m-1 flex w-7 shrink-0 items-center justify-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none">
+        className={tw`
+          m-1
+          flex
+          w-7
+          shrink-0
+          items-center
+          justify-center
+          rounded-sm
+          transition-colors
+          hover:bg-background/40
+          focus-visible:ring-2
+          focus-visible:ring-ring
+          focus-visible:outline-none
+        `}>
         <PlusIcon className="size-3.5" />
       </button>
     </div>

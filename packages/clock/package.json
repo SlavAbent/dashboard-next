@@ -6,6 +6,9 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "dependencies": {
+    "@dashboard/tailwind": "workspace:*"
+  },
   "peerDependencies": {
     "react": "^19.0.0",
     "zustand": "^5.1.0"

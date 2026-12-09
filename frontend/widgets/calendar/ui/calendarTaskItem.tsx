@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,10 +43,20 @@ export const CalendarTaskItem = ({
       data-task-id={task.id}
       data-overdue={isTaskOverdue(task) || undefined}
       className={cn(
-        'flex min-w-0 shrink-0 items-stretch rounded-sm border text-xs shadow-sm transition-colors',
+        tw`
+          flex
+          min-w-0
+          shrink-0
+          items-stretch
+          rounded-sm
+          border
+          text-xs
+          shadow-sm
+          transition-colors
+        `,
         calendarItemPriorityClass[task.priority],
         task.completed && 'opacity-60',
-        hasHighlightedBorder && 'border-destructive ring-destructive/20 ring-1'
+        hasHighlightedBorder && 'border-destructive ring-1 ring-destructive/20'
       )}>
       <button
         type="button"
@@ -62,7 +73,16 @@ export const CalendarTaskItem = ({
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Actions for ${task.text}`}
-          className="hover:bg-background/40 m-1 flex w-6 shrink-0 items-center justify-center rounded-sm">
+          className={tw`
+            m-1
+            flex
+            w-6
+            shrink-0
+            items-center
+            justify-center
+            rounded-sm
+            hover:bg-background/40
+          `}>
           <EllipsisVerticalIcon className="size-3.5" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-36">

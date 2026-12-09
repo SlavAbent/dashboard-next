@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { TypographyP } from '@dashboard/ui';
 import { SvgIcon } from '@dashboard/ui';
 import { cn } from '@lib/cn';
@@ -16,7 +17,16 @@ const View = ({
 
   return (
     <div
-      className="relative flex cursor-pointer items-center gap-1 border-transparent p-5 transition-colors"
+      className={tw`
+        relative
+        flex
+        cursor-pointer
+        items-center
+        gap-1
+        border-transparent
+        p-5
+        transition-colors
+      `}
       onClick={handleFilterClick}>
       <SvgIcon
         icon={filter.icon}

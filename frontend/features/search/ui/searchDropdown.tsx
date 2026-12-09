@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { TypographySmall } from '@dashboard/ui';
 import cn from 'clsx';
 import React, { useMemo } from 'react';
@@ -34,7 +35,24 @@ export const SearchDropdown = ({ search }: SearchDropdownProps) => {
   return (
     <div
       className={cn(
-        'bg-background absolute top-full z-50 mt-2 flex w-full max-w-[420px] flex-col gap-4 rounded-md border p-4 shadow-lg transition-all duration-200'
+        tw`
+          absolute
+          top-full
+          z-50
+          mt-2
+          flex
+          w-full
+          max-w-[420px]
+          flex-col
+          gap-4
+          rounded-md
+          border
+          bg-background
+          p-4
+          shadow-lg
+          transition-all
+          duration-200
+        `
       )}>
       <SearchFolder
         title="Folders"

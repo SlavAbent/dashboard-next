@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import {
   type ButtonHTMLAttributes,
   type ChangeEvent,
@@ -22,7 +23,22 @@ const Input = ({
 }: InputHTMLAttributes<HTMLInputElement>) => (
   <input
     {...props}
-    className={`border-input focus-visible:border-ring focus-visible:ring-ring/50 w-full rounded-sm border bg-transparent py-1.75 pl-3 text-[14px] transition-colors outline-none focus-visible:ring-1 ${className}`}
+    className={tw`
+      w-full
+      rounded-sm
+      border
+      border-input
+      bg-transparent
+      py-1.75
+      pl-3
+      text-[14px]
+      transition-colors
+      outline-none
+      focus-visible:border-ring
+      focus-visible:ring-1
+      focus-visible:ring-ring/50
+      ${className}
+    `}
   />
 );
 
@@ -33,12 +49,38 @@ const Button = ({
   <button
     type="button"
     {...props}
-    className={`bg-secondary text-secondary-foreground flex h-9 cursor-pointer items-center justify-center gap-2 rounded-sm px-2.5 text-xs font-medium ${className}`}
+    className={tw`
+      flex
+      h-9
+      cursor-pointer
+      items-center
+      justify-center
+      gap-2
+      rounded-sm
+      bg-secondary
+      px-2.5
+      text-xs
+      font-medium
+      text-secondary-foreground
+      ${className}
+    `}
   />
 );
 
 const Avatar = () => (
-  <div className="bg-muted text-muted-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm">
+  <div
+    className={tw`
+    flex
+    h-8
+    w-8
+    shrink-0
+    items-center
+    justify-center
+    rounded-full
+    bg-muted
+    text-sm
+    text-muted-foreground
+  `}>
     S
   </div>
 );
@@ -141,10 +183,10 @@ export const ChatBoard = ({
                 isCurrentUser ? 'justify-end' : 'justify-start'
               )}>
               <div className="flex flex-col">
-                <div className="bg-muted max-w-auto mb-2 flex flex-col items-start rounded-xl">
+                <div className="max-w-auto mb-2 flex flex-col items-start rounded-xl bg-muted">
                   <div className="mb-2 flex w-full items-end">
                     <Avatar />
-                    <div className="text-muted-foreground ml-2 text-[10px]">
+                    <div className="ml-2 text-[10px] text-muted-foreground">
                       {createdAtTime}
                     </div>
                   </div>
@@ -155,7 +197,7 @@ export const ChatBoard = ({
                     <p className="text-sm font-bold">{author?.lastName}</p>
                   </div>
                 </div>
-                <p className="text-muted-foreground max-w-[min(80vw,42rem)] text-xs wrap-anywhere">
+                <p className="max-w-[min(80vw,42rem)] text-xs wrap-anywhere text-muted-foreground">
                   {message.text}
                 </p>
               </div>

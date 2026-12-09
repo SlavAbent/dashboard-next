@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import { Button, TypographyH3 } from '@dashboard/ui';
 import cn from 'clsx';
 import { usePathname } from 'next/navigation';
@@ -52,7 +53,23 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
   };
 
   return (
-    <div className="border-bottom flex min-h-14 min-w-0 flex-wrap items-center gap-2 px-3 py-2 sm:px-4 md:min-h-[69px] md:flex-nowrap md:px-8 md:py-0">
+    <div
+      className={tw`
+      border-bottom
+      flex
+      min-h-14
+      min-w-0
+      flex-wrap
+      items-center
+      gap-2
+      px-3
+      py-2
+      sm:px-4
+      md:min-h-[69px]
+      md:flex-nowrap
+      md:px-8
+      md:py-0
+    `}>
       {showProfileDropdown && (
         <Button
           type="button"
@@ -62,9 +79,9 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
           onClick={toggleNavigation}
           className="size-11 shrink-0 lg:hidden">
           <span className="flex flex-col gap-1" aria-hidden="true">
-            <span className="bg-foreground h-0.5 w-5 rounded-full" />
-            <span className="bg-foreground h-0.5 w-5 rounded-full" />
-            <span className="bg-foreground h-0.5 w-5 rounded-full" />
+            <span className="h-0.5 w-5 rounded-full bg-foreground" />
+            <span className="h-0.5 w-5 rounded-full bg-foreground" />
+            <span className="h-0.5 w-5 rounded-full bg-foreground" />
           </span>
         </Button>
       )}

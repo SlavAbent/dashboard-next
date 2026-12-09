@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import cn from 'clsx';
 import React from 'react';
 
@@ -26,7 +27,18 @@ export const MenuDropdown = ({
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger
         className={cn(
-          'border-border flex h-10 cursor-pointer items-center gap-2 rounded-sm border px-3 py-1',
+          tw`
+            flex
+            h-10
+            cursor-pointer
+            items-center
+            gap-2
+            rounded-sm
+            border
+            border-border
+            px-3
+            py-1
+          `,
           className
         )}>
         {icon}

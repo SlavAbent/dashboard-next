@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import { useSortable } from '@dnd-kit/react/sortable';
 import { cn } from '@lib/cn';
 import { GripVerticalIcon, XIcon } from 'lucide-react';
@@ -42,7 +43,14 @@ export const SortableDashboardWidget = ({
       data-widget-id={id}
       data-dragging={isDragging}
       className={cn(
-        'group/widget relative min-h-0 min-w-0 transition-[opacity,transform] duration-150',
+        tw`
+          group/widget
+          relative
+          min-h-0
+          min-w-0
+          transition-[opacity,transform]
+          duration-150
+        `,
         widgetSizeClasses[size],
         isDragging && 'z-20 opacity-60'
       )}>
@@ -50,19 +58,65 @@ export const SortableDashboardWidget = ({
         <div
           role="toolbar"
           aria-label={`${id} widget actions`}
-          className="bg-background border-border absolute top-1/2 right-0 z-10 flex translate-x-[30%] -translate-y-1/2 flex-col gap-0.5 rounded-full border p-0.5 shadow-sm">
+          className={tw`
+            absolute
+            top-1/2
+            right-0
+            z-10
+            flex
+            translate-x-[30%]
+            -translate-y-1/2
+            flex-col
+            gap-0.5
+            rounded-full
+            border
+            border-border
+            bg-background
+            p-0.5
+            shadow-sm
+          `}>
           <button
             type="button"
             aria-label={`Remove ${id} widget`}
             onClick={onRemove}
-            className="text-muted-foreground hover:bg-destructive hover:text-destructive-foreground focus-visible:ring-ring flex size-6 cursor-pointer items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2">
+            className={tw`
+              flex
+              size-6
+              cursor-pointer
+              items-center
+              justify-center
+              rounded-full
+              text-muted-foreground
+              transition-colors
+              outline-none
+              hover:bg-destructive
+              hover:text-destructive-foreground
+              focus-visible:ring-2
+              focus-visible:ring-ring
+            `}>
             <XIcon className="size-3" aria-hidden="true" />
           </button>
           <button
             ref={handleRef}
             type="button"
             aria-label={`Move ${id} widget`}
-            className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring flex size-6 cursor-grab touch-none items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 active:cursor-grabbing">
+            className={tw`
+              flex
+              size-6
+              cursor-grab
+              touch-none
+              items-center
+              justify-center
+              rounded-full
+              text-muted-foreground
+              transition-colors
+              outline-none
+              hover:bg-muted
+              hover:text-foreground
+              focus-visible:ring-2
+              focus-visible:ring-ring
+              active:cursor-grabbing
+            `}>
             <GripVerticalIcon className="size-3 rotate-90" aria-hidden="true" />
           </button>
         </div>

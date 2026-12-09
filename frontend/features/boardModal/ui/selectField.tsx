@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { Button, Input, NativeSelect } from '@dashboard/ui';
 import { ErrorField } from '@dashboard/ui/forms';
 import { cn } from '@lib/cn';
@@ -46,7 +47,21 @@ export const SelectField = ({
             aria-label="Section"
             containerClassName="w-full"
             className={cn(
-              'border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full cursor-pointer rounded-sm border px-3 text-sm outline-none focus-visible:ring-1',
+              tw`
+                h-9
+                w-full
+                cursor-pointer
+                rounded-sm
+                border
+                border-input
+                bg-background
+                px-3
+                text-sm
+                outline-none
+                focus-visible:border-ring
+                focus-visible:ring-1
+                focus-visible:ring-ring/50
+              `,
               className
             )}>
             <option value="" disabled>
@@ -84,7 +99,21 @@ export const SelectField = ({
               aria-label="Folder"
               containerClassName="w-full"
               className={cn(
-                'border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full cursor-pointer rounded-sm border px-3 text-sm outline-none focus-visible:ring-1',
+                tw`
+                  h-9
+                  w-full
+                  cursor-pointer
+                  rounded-sm
+                  border
+                  border-input
+                  bg-background
+                  px-3
+                  text-sm
+                  outline-none
+                  focus-visible:border-ring
+                  focus-visible:ring-1
+                  focus-visible:ring-ring/50
+                `,
                 className
               )}>
               <option value="" disabled>
@@ -114,7 +143,21 @@ export const SelectField = ({
             value={newFolderColumnId}
             disabled={isCreatingFolder}
             onChange={(event) => setNewFolderColumnId(event.target.value)}
-            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full cursor-pointer rounded-sm border px-3 text-sm outline-none focus-visible:ring-1">
+            className={tw`
+              h-9
+              w-full
+              cursor-pointer
+              rounded-sm
+              border
+              border-input
+              bg-background
+              px-3
+              text-sm
+              outline-none
+              focus-visible:border-ring
+              focus-visible:ring-1
+              focus-visible:ring-ring/50
+            `}>
             <option value="" disabled>
               Select section
             </option>
@@ -148,7 +191,7 @@ export const SelectField = ({
             </Button>
           </div>
           {folderError && (
-            <p role="alert" className="text-destructive text-xs">
+            <p role="alert" className="text-xs text-destructive">
               {folderError}
             </p>
           )}

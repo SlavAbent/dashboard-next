@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import { iconSize, LogoIcon, ToggleIcon, TypographyP } from '@dashboard/ui';
 import cn from 'clsx';
 import Link from 'next/link';
@@ -15,7 +16,19 @@ export const AsideHeader = () => {
   return (
     <header
       className={cn(
-        'border-bottom bg-sidebar relative flex min-h-14 w-full flex-col justify-center px-3 md:h-[69px] md:min-h-[69px]'
+        tw`
+          border-bottom
+          relative
+          flex
+          min-h-14
+          w-full
+          flex-col
+          justify-center
+          bg-sidebar
+          px-3
+          md:h-[69px]
+          md:min-h-[69px]
+        `
       )}>
       <Link
         href="/"
@@ -25,12 +38,12 @@ export const AsideHeader = () => {
           'transition-[width]',
           transition
         )}>
-        <LogoIcon className="text-foreground h-6 w-7 shrink-0" />
+        <LogoIcon className="h-6 w-7 shrink-0 text-foreground" />
 
         <TypographyP
           text="Venture"
           className={cn(
-            'text-foreground shrink-0 overflow-hidden whitespace-nowrap',
+            'shrink-0 overflow-hidden whitespace-nowrap text-foreground',
             'transition-[max-width,margin-left,opacity]',
             transition,
             collapsed

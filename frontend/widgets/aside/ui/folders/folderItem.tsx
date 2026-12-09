@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { CardItem } from '@dashboard/ui';
 import { TypographySmall } from '@dashboard/ui';
 import { SvgIcon } from '@dashboard/ui';
@@ -25,7 +26,16 @@ export const FolderItem = ({ name, href, icon, isActive }: FolderItemProps) => {
           'transition-[width]',
           transition,
           isActive &&
-            'bg-neutral-50 text-black hover:bg-neutral-50 hover:text-black dark:bg-neutral-50 dark:text-black dark:hover:bg-neutral-50 dark:hover:text-black'
+            tw`
+              bg-neutral-50
+              text-black
+              hover:bg-neutral-50
+              hover:text-black
+              dark:bg-neutral-50
+              dark:text-black
+              dark:hover:bg-neutral-50
+              dark:hover:text-black
+            `
         )}>
         <SvgIcon icon={icon} className={cn('shrink-0', activeClass)} />
 

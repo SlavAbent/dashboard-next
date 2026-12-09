@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { Card } from '@dashboard/ui';
 import { TypographyH3 } from '@dashboard/ui';
 import { cn } from '@lib/cn';
@@ -19,7 +20,22 @@ export const DashboardCard = ({
   return (
     <Card
       className={cn(
-        'bg-card text-card-foreground flex h-full min-h-0 min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border p-3! shadow-sm sm:p-4!',
+        tw`
+          flex
+          h-full
+          min-h-0
+          min-w-0
+          flex-col
+          gap-3
+          overflow-hidden
+          rounded-2xl
+          border
+          bg-card
+          p-3!
+          text-card-foreground
+          shadow-sm
+          sm:p-4!
+        `,
         className
       )}>
       {title && (

@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import {
   Button,
   Drawer,
@@ -87,10 +88,20 @@ export const AddWidgetsButton = () => {
                         return (
                           <div
                             key={widget.id}
-                            className="bg-muted/25 flex min-w-0 flex-col gap-2 rounded-2xl border p-3">
+                            className="flex min-w-0 flex-col gap-2 rounded-2xl border bg-muted/25 p-3">
                             <div
-                              className={`${previewSizeClasses[widget.size]} bg-muted/70 relative max-w-full self-center overflow-hidden rounded-2xl border shadow-sm`}>
-                              <div className="border-foreground/15 absolute inset-3 rounded-xl border border-dashed" />
+                              className={tw`
+                                ${previewSizeClasses[widget.size]}
+                                relative
+                                max-w-full
+                                self-center
+                                overflow-hidden
+                                rounded-2xl
+                                border
+                                bg-muted/70
+                                shadow-sm
+                              `}>
+                              <div className="absolute inset-3 rounded-xl border border-dashed border-foreground/15" />
                             </div>
                             <div className="flex min-w-0 items-center justify-between gap-2">
                               <div className="min-w-0">
@@ -100,7 +111,7 @@ export const AddWidgetsButton = () => {
                                 />
                                 <TypographySmall
                                   text={widget.description}
-                                  className="text-muted-foreground block truncate text-xs! font-normal"
+                                  className="block truncate text-xs! font-normal text-muted-foreground"
                                 />
                               </div>
                               <Button
@@ -119,7 +130,7 @@ export const AddWidgetsButton = () => {
                   ) : (
                     <TypographySmall
                       text="No widgets available yet"
-                      className="text-muted-foreground font-normal"
+                      className="font-normal text-muted-foreground"
                     />
                   )}
                 </section>

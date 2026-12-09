@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import type { DragEndEvent } from '@dnd-kit/react';
 import { DragDropProvider } from '@dnd-kit/react';
 import { isSortable } from '@dnd-kit/react/sortable';
@@ -68,7 +69,21 @@ export const DashboardGrid = ({ widgets }: DashboardGridProps) => {
 
   return (
     <DragDropProvider onDragEnd={handleDragEnd}>
-      <div className="auto-flow-dense grid auto-rows-[5rem] grid-cols-4 gap-3 p-3 sm:auto-rows-[6rem] sm:grid-cols-8 sm:gap-4 sm:p-4 xl:grid-cols-12 xl:p-8">
+      <div
+        className={tw`
+        auto-flow-dense
+        grid
+        auto-rows-[5rem]
+        grid-cols-4
+        gap-3
+        p-3
+        sm:auto-rows-[6rem]
+        sm:grid-cols-8
+        sm:gap-4
+        sm:p-4
+        xl:grid-cols-12
+        xl:p-8
+      `}>
         {visibleOrder.map((id, index) => {
           const widget = widgetMap.get(id);
           if (!widget) return null;
@@ -86,7 +101,23 @@ export const DashboardGrid = ({ widgets }: DashboardGridProps) => {
           );
         })}
         {visibleOrder.length === 0 && (
-          <div className="text-muted-foreground col-span-4 flex min-h-40 items-center justify-center rounded-2xl border border-dashed p-6 text-center text-sm sm:col-span-8 xl:col-span-12">
+          <div
+            className={tw`
+            col-span-4
+            flex
+            min-h-40
+            items-center
+            justify-center
+            rounded-2xl
+            border
+            border-dashed
+            p-6
+            text-center
+            text-sm
+            text-muted-foreground
+            sm:col-span-8
+            xl:col-span-12
+          `}>
             No widgets yet. Use Add widgets to restore your dashboard.
           </div>
         )}

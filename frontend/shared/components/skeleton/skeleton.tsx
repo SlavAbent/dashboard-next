@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import cn from 'clsx';
 import React from 'react';
 
@@ -18,7 +19,19 @@ export const Skeleton = ({
     <div
       className={cn(
         base,
-        'before:animate-shimmer relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:skew-x-12 before:bg-gradient-to-r before:from-transparent before:via-white/10 before:to-transparent',
+        tw`
+          relative
+          overflow-hidden
+          before:absolute
+          before:inset-0
+          before:-translate-x-full
+          before:skew-x-12
+          before:animate-shimmer
+          before:bg-gradient-to-r
+          before:from-transparent
+          before:via-white/10
+          before:to-transparent
+        `,
         className
       )}
     />

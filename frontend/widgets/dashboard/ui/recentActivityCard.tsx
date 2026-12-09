@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { TypographyP } from '@dashboard/ui';
 import { TypographySmall } from '@dashboard/ui';
 import { formatRelativeTime } from '@lib/formatRelativeTime';
@@ -31,14 +32,32 @@ export const RecentActivityCard = async () => {
             <li key={task.id}>
               <Link
                 href={`/tasks?taskId=${task.id}`}
-                className="interactive-hover flex min-w-0 items-center justify-between gap-2 rounded-sm px-2 py-1">
+                className={tw`
+                  interactive-hover
+                  flex
+                  min-w-0
+                  items-center
+                  justify-between
+                  gap-2
+                  rounded-sm
+                  px-2
+                  py-1
+                `}>
                 <TypographyP
                   text={task.text}
                   className="min-w-0 truncate text-sm leading-5!"
                 />
                 <TypographySmall
                   text={`${isEdited ? 'Edited' : 'Added'} ${formatRelativeTime(task.updatedAt ?? task.createdAt)}`}
-                  className="text-muted-foreground max-w-28 shrink-0 truncate text-xs! font-normal sm:max-w-none"
+                  className={tw`
+                    max-w-28
+                    shrink-0
+                    truncate
+                    text-xs!
+                    font-normal
+                    text-muted-foreground
+                    sm:max-w-none
+                  `}
                 />
               </Link>
             </li>
@@ -54,7 +73,7 @@ export const RecentActivityCard = async () => {
         {hiddenTasksCount > 0 && (
           <TypographySmall
             text={`+${hiddenTasksCount} more tasks`}
-            className="text-muted-foreground px-2 text-xs! font-normal"
+            className="px-2 text-xs! font-normal text-muted-foreground"
           />
         )}
       </ul>

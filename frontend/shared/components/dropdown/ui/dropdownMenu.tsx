@@ -1,6 +1,7 @@
 'use client';
 
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
+import { tw } from '@dashboard/tailwind';
 import { cn } from '@lib/cn';
 import * as React from 'react';
 
@@ -36,7 +37,39 @@ function DropdownMenuContent({
           data-slot="dropdown-menu-content"
           className={cn(
             [
-              'bg-popover text-popover-foreground ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 border-border z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-none rounded-sm border shadow-md ring-1 duration-100 outline-none data-closed:overflow-hidden',
+              tw`
+                z-50
+                max-h-(--available-height)
+                w-(--anchor-width)
+                min-w-32
+                origin-(--transform-origin)
+                overflow-x-hidden
+                overflow-y-auto
+                rounded-none
+                rounded-sm
+                border
+                border-border
+                bg-popover
+                text-popover-foreground
+                shadow-md
+                ring-1
+                ring-foreground/10
+                duration-100
+                outline-none
+                data-closed:animate-out
+                data-closed:overflow-hidden
+                data-closed:fade-out-0
+                data-closed:zoom-out-95
+                data-open:animate-in
+                data-open:fade-in-0
+                data-open:zoom-in-95
+                data-[side=bottom]:slide-in-from-top-2
+                data-[side=inline-end]:slide-in-from-left-2
+                data-[side=inline-start]:slide-in-from-right-2
+                data-[side=left]:slide-in-from-right-2
+                data-[side=right]:slide-in-from-left-2
+                data-[side=top]:slide-in-from-bottom-2
+              `,
             ],
             className
           )}
@@ -66,7 +99,34 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-[variant=destructive]:*:[svg]:text-destructive relative flex cursor-default items-center gap-2 rounded-none px-2 py-2 text-xs outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        tw`
+          group/dropdown-menu-item
+          relative
+          flex
+          cursor-default
+          items-center
+          gap-2
+          rounded-none
+          px-2
+          py-2
+          text-xs
+          outline-hidden
+          select-none
+          focus:bg-accent
+          focus:text-accent-foreground
+          not-data-[variant=destructive]:focus:**:text-accent-foreground
+          data-disabled:pointer-events-none
+          data-disabled:opacity-50
+          data-inset:pl-7
+          data-[variant=destructive]:text-destructive
+          data-[variant=destructive]:focus:bg-destructive/10
+          data-[variant=destructive]:focus:text-destructive
+          dark:data-[variant=destructive]:focus:bg-destructive/20
+          [&_svg]:pointer-events-none
+          [&_svg]:shrink-0
+          [&_svg:not([class*='size-'])]:size-4
+          data-[variant=destructive]:*:[svg]:text-destructive
+        `,
         className
       )}
       {...props}
@@ -81,7 +141,7 @@ function DropdownMenuSeparator({
   return (
     <MenuPrimitive.Separator
       data-slot="dropdown-menu-separator"
-      className={cn('bg-border -mx-1 h-px', className)}
+      className={cn('-mx-1 h-px bg-border', className)}
       {...props}
     />
   );

@@ -2,6 +2,7 @@
 
 import { Clock } from '@dashboard/clock';
 import { PomodoroRuntime, PomodoroTimer } from '@dashboard/pomodoro';
+import { tw } from '@dashboard/tailwind';
 import { Button } from '@dashboard/ui';
 import { Weather } from '@dashboard/weather';
 import { usePathname } from 'next/navigation';
@@ -27,7 +28,22 @@ export const Header = () => {
     <>
       <PomodoroRuntime />
       {!isHidden && (
-        <div className="border-bottom flex min-h-14 min-w-0 items-center gap-2 px-3 py-2 sm:px-4 md:h-[69px] md:min-h-[69px] md:px-8 md:py-0">
+        <div
+          className={tw`
+          border-bottom
+          flex
+          min-h-14
+          min-w-0
+          items-center
+          gap-2
+          px-3
+          py-2
+          sm:px-4
+          md:h-[69px]
+          md:min-h-[69px]
+          md:px-8
+          md:py-0
+        `}>
           <Button
             type="button"
             variant="ghost"
@@ -36,9 +52,9 @@ export const Header = () => {
             onClick={toggleNavigation}
             className="size-11 shrink-0 lg:hidden">
             <span className="flex flex-col gap-1" aria-hidden="true">
-              <span className="bg-foreground h-0.5 w-5 rounded-full" />
-              <span className="bg-foreground h-0.5 w-5 rounded-full" />
-              <span className="bg-foreground h-0.5 w-5 rounded-full" />
+              <span className="h-0.5 w-5 rounded-full bg-foreground" />
+              <span className="h-0.5 w-5 rounded-full bg-foreground" />
+              <span className="h-0.5 w-5 rounded-full bg-foreground" />
             </span>
           </Button>
           <div className="relative min-w-0 grow">
