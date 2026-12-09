@@ -1,6 +1,7 @@
 'use client';
 
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer';
+import { tw } from '@dashboard/tailwind';
 import { cn } from '@lib/cn';
 import { XIcon } from 'lucide-react';
 import * as React from 'react';
@@ -15,11 +16,35 @@ export const DrawerContent = ({
   ...props
 }: DrawerPrimitive.Popup.Props) => (
   <DrawerPrimitive.Portal>
-    <DrawerPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/40 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+    <DrawerPrimitive.Backdrop
+      className={tw`
+      fixed
+      inset-0
+      z-50
+      bg-black/40
+      transition-opacity
+      duration-200
+      data-ending-style:opacity-0
+      data-starting-style:opacity-0
+    `}
+    />
     <DrawerPrimitive.Viewport className="fixed inset-0 z-50 flex justify-end overflow-hidden">
       <DrawerPrimitive.Popup
         className={cn(
-          'bg-background text-foreground flex h-dvh w-[min(100%,30rem)] flex-col border-l shadow-xl transition-transform duration-200 data-ending-style:translate-x-full data-starting-style:translate-x-full',
+          tw`
+            flex
+            h-dvh
+            w-[min(100%,30rem)]
+            flex-col
+            border-l
+            bg-background
+            text-foreground
+            shadow-xl
+            transition-transform
+            duration-200
+            data-ending-style:translate-x-full
+            data-starting-style:translate-x-full
+          `,
           className
         )}
         {...props}>
@@ -54,7 +79,7 @@ export const DrawerDescription = ({
   ...props
 }: DrawerPrimitive.Description.Props) => (
   <DrawerPrimitive.Description
-    className={cn('text-muted-foreground text-sm', className)}
+    className={cn('text-sm text-muted-foreground', className)}
     {...props}
   />
 );
@@ -62,7 +87,18 @@ export const DrawerDescription = ({
 export const DrawerCloseButton = () => (
   <DrawerPrimitive.Close
     aria-label="Close"
-    className="text-muted-foreground hover:text-foreground absolute top-5 right-5 cursor-pointer rounded-sm p-1 outline-none focus-visible:ring-2">
+    className={tw`
+      absolute
+      top-5
+      right-5
+      cursor-pointer
+      rounded-sm
+      p-1
+      text-muted-foreground
+      outline-none
+      hover:text-foreground
+      focus-visible:ring-2
+    `}>
     <XIcon className="size-5" />
   </DrawerPrimitive.Close>
 );

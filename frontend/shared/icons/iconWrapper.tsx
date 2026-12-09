@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import React, { ReactNode } from 'react';
 
 const IconWrapper = ({
@@ -9,7 +10,16 @@ const IconWrapper = ({
 }) => {
   return (
     <div
-      className={`flex h-5 w-5 cursor-pointer items-center justify-center rounded-xs ${className}`}>
+      className={tw`
+        flex
+        h-5
+        w-5
+        cursor-pointer
+        items-center
+        justify-center
+        rounded-xs
+        ${className}
+      `}>
       {children}
     </div>
   );

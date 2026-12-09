@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import type { ReactNode } from 'react';
 
 import { useAsideStore } from '@/entities/aside/model/aside.store';
@@ -24,9 +25,23 @@ export const AsideShell = ({ children }: AsideShellProps) => {
       )}
       <aside
         aria-label="Main navigation"
-        className={`border-right bg-sidebar fixed inset-y-0 left-0 z-50 flex max-h-dvh flex-col transition-transform duration-300 md:static md:z-auto md:translate-x-0 ${
-          collapsed ? '-translate-x-full' : 'translate-x-0'
-        }`}>
+        className={tw`
+          border-right
+          fixed
+          inset-y-0
+          left-0
+          z-50
+          flex
+          max-h-dvh
+          flex-col
+          bg-sidebar
+          transition-transform
+          duration-300
+          md:static
+          md:z-auto
+          md:translate-x-0
+          ${collapsed ? '-translate-x-full' : 'translate-x-0'}
+        `}>
         {children}
       </aside>
     </>

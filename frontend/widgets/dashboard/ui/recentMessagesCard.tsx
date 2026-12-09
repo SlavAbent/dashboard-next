@@ -17,10 +17,14 @@ export const RecentMessagesCard = async () => {
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     )
     .slice(0, RECENT_MESSAGES_LIMIT);
+  const hiddenMessagesCount = Math.max(
+    0,
+    messages.length - recentMessages.length
+  );
 
   return (
     <DashboardCard title="Recent chat messages">
-      <ul className="flex flex-col gap-1">
+      <ul className="flex min-h-0 flex-col gap-1 overflow-hidden">
         {recentMessages.map((message) => {
           const authorName = message.author
             ? `${message.author.firstName} ${message.author.lastName}`
@@ -30,15 +34,21 @@ export const RecentMessagesCard = async () => {
             <li key={message.id}>
               <Link
                 href={`/chat?messageId=${message.id}`}
-                className="interactive-hover flex flex-col gap-0.5 rounded-sm px-2 py-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <TypographySmall text={authorName} />
+                className="interactive-hover flex min-w-0 flex-col gap-0.5 rounded-sm px-2 py-1">
+                <div className="flex min-w-0 items-center justify-between gap-2">
+                  <TypographySmall
+                    text={authorName}
+                    className="min-w-0 truncate"
+                  />
                   <TypographySmall
                     text={formatRelativeTime(message.createdAt)}
-                    className="text-muted-foreground font-normal"
+                    className="text-muted-foreground shrink-0 text-xs! font-normal"
                   />
                 </div>
-                <TypographyP text={message.text} className="truncate text-sm" />
+                <TypographyP
+                  text={message.text}
+                  className="truncate text-sm leading-5!"
+                />
               </Link>
             </li>
           );
@@ -48,6 +58,12 @@ export const RecentMessagesCard = async () => {
           <TypographySmall
             text="No messages yet"
             className="text-muted-foreground"
+          />
+        )}
+        {hiddenMessagesCount > 0 && (
+          <TypographySmall
+            text={`+${hiddenMessagesCount} more messages`}
+            className="text-muted-foreground px-2 text-xs! font-normal"
           />
         )}
       </ul>

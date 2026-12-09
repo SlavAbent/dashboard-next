@@ -1,6 +1,7 @@
 'use client';
 
 import { Popover } from '@base-ui/react/popover';
+import { tw } from '@dashboard/tailwind';
 import { useState } from 'react';
 
 import type { WeatherType } from '../types';
@@ -34,7 +35,20 @@ export const Weather = ({
           <Popover.Positioner align="end" sideOffset={4} className="z-50">
             <Popover.Popup
               aria-label="Weather forecast"
-              className="bg-popover text-popover-foreground flex w-[min(calc(100vw-1.5rem),25rem)] flex-col gap-2.5 rounded-sm border p-3 text-xs shadow-md sm:p-4">
+              className={tw`
+                flex
+                w-[min(calc(100vw-1.5rem),25rem)]
+                flex-col
+                gap-2.5
+                rounded-sm
+                border
+                bg-popover
+                p-3
+                text-xs
+                text-popover-foreground
+                shadow-md
+                sm:p-4
+              `}>
               <WeatherContent />
             </Popover.Popup>
           </Popover.Positioner>

@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import { Ellipse } from '@dashboard/ui';
 import { TypographyH3 } from '@dashboard/ui';
 import { TypographyP } from '@dashboard/ui';
@@ -44,14 +45,25 @@ const ColumnCreate = ({ column, isOpen }: ColumnCreateType) => {
           <TypographyH3 text={column.title} />
           <TypographyP
             text={columnText}
-            className="text-muted-foreground !leading-[145%]"
+            className="!leading-[145%] text-muted-foreground"
           />
         </div>
       </div>
       <div
         role="button"
         onClick={() => openCreateFolder(column.id)}
-        className="bg-secondary text-secondary-foreground flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-sm">
+        className={tw`
+          flex
+          h-10
+          w-full
+          cursor-pointer
+          items-center
+          justify-center
+          gap-2
+          rounded-sm
+          bg-secondary
+          text-secondary-foreground
+        `}>
         <PlusIcon size={iconSize(16)} className="text-muted-foreground" />
         <TypographySmall
           text="Create Folder"

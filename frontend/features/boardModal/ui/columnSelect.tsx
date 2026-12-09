@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import { NativeSelect } from '@dashboard/ui';
 import { ErrorField } from '@dashboard/ui/forms';
 import React, { useId, useMemo } from 'react';
@@ -39,7 +40,23 @@ export const ColumnSelect = () => {
             id={columnId}
             value={field.value ?? ''}
             containerClassName="w-full"
-            className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full cursor-pointer rounded-sm border px-3 pr-8 text-sm transition-colors outline-none focus-visible:ring-1">
+            className={tw`
+              h-9
+              w-full
+              cursor-pointer
+              rounded-sm
+              border
+              border-input
+              bg-background
+              px-3
+              pr-8
+              text-sm
+              transition-colors
+              outline-none
+              focus-visible:border-ring
+              focus-visible:ring-1
+              focus-visible:ring-ring/50
+            `}>
             <option value="" disabled>
               Select column
             </option>

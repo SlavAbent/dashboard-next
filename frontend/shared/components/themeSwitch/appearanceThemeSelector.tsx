@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { cn } from '@lib/cn';
 import type { Theme } from '@lib/theme';
 
@@ -18,15 +19,24 @@ export const AppearanceThemeSelector = ({
 
   return (
     <div className="px-1 pb-2">
-      <span className="text-muted-foreground text-xs">Оформление</span>
+      <span className="text-xs text-muted-foreground">View style</span>
       <div
         role="group"
-        aria-label="Режим темы"
-        className="bg-muted relative mt-2 grid grid-cols-3 rounded-lg p-1">
+        aria-label="Mode theme"
+        className="relative mt-2 grid grid-cols-3 rounded-lg bg-muted p-1">
         <span
           aria-hidden
           className={cn(
-            'bg-background pointer-events-none absolute inset-y-1 left-1 w-[calc((100%_-_0.5rem)/3)] rounded-md shadow-sm',
+            tw`
+              pointer-events-none
+              absolute
+              inset-y-1
+              left-1
+              w-[calc((100%-0.5rem)/3)]
+              rounded-md
+              bg-background
+              shadow-sm
+            `,
             'transition-[transform,opacity] duration-300 ease-out',
             activeIndex < 0 && 'opacity-0'
           )}
@@ -45,7 +55,20 @@ export const AppearanceThemeSelector = ({
               aria-pressed={theme === option.value}
               title={option.label}
               onClick={() => onSelect(option.value)}
-              className="text-muted-foreground aria-pressed:text-foreground relative z-10 flex h-8 cursor-pointer items-center justify-center rounded-md transition-colors duration-300">
+              className={tw`
+                relative
+                z-10
+                flex
+                h-8
+                cursor-pointer
+                items-center
+                justify-center
+                rounded-md
+                text-muted-foreground
+                transition-colors
+                duration-300
+                aria-pressed:text-foreground
+              `}>
               <Icon aria-hidden className="size-4" />
             </button>
           );

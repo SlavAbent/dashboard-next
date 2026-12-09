@@ -20,9 +20,12 @@ export const BoardColumnRow = ({ column }: BoardColumnRowProps) => {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <Ellipse size={8} color={column.color} />
-          <TypographyP text={column.title} className="text-sm" />
+          <TypographyP
+            text={column.title}
+            className="truncate text-sm leading-5!"
+          />
         </div>
         <TypographySmall
           text={`${completed}/${total}`}

@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import { TypographySmall } from '@dashboard/ui';
 import { iconSize } from '@dashboard/ui';
 import { PlusIcon } from '@dashboard/ui';
@@ -19,7 +20,7 @@ const FolderTaskList = ({ folderId, tasks }: FolderTaskListProps) => {
   const onEditTask = useBoardModalStore((state) => state.openEditTask);
 
   return (
-    <div className="border-border flex flex-col gap-1 border-t px-5 pt-3 pb-4">
+    <div className="flex flex-col gap-1 border-t border-border px-5 pt-3 pb-4">
       <div className="flex flex-col gap-1">
         {tasks.length === 0 ? (
           <TypographySmall text="No tasks found." />
@@ -36,7 +37,19 @@ const FolderTaskList = ({ folderId, tasks }: FolderTaskListProps) => {
       <button
         type="button"
         onClick={() => onAddTask(folderId)}
-        className="bg-secondary text-secondary-foreground mt-2 flex !h-[32px] w-full cursor-pointer items-center justify-center gap-2 rounded-sm">
+        className={tw`
+          mt-2
+          flex
+          !h-[32px]
+          w-full
+          cursor-pointer
+          items-center
+          justify-center
+          gap-2
+          rounded-sm
+          bg-secondary
+          text-secondary-foreground
+        `}>
         <PlusIcon size={iconSize(14)} className="text-muted-foreground" />
         <TypographySmall text="Add task" className="text-muted-foreground" />
       </button>

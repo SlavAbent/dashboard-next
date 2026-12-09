@@ -1,6 +1,7 @@
 'use client';
 
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
+import { tw } from '@dashboard/tailwind';
 import { cn } from '@lib/cn';
 import * as React from 'react';
 
@@ -37,7 +38,36 @@ export const PopoverContent = ({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            'bg-popover text-popover-foreground ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 z-50 flex w-72 origin-(--transform-origin) flex-col gap-2.5 rounded-none p-2.5 text-xs shadow-md ring-1 outline-hidden duration-100',
+            tw`
+              z-50
+              flex
+              w-72
+              origin-(--transform-origin)
+              flex-col
+              gap-2.5
+              rounded-none
+              bg-popover
+              p-2.5
+              text-xs
+              text-popover-foreground
+              shadow-md
+              ring-1
+              ring-foreground/10
+              outline-hidden
+              duration-100
+              data-closed:animate-out
+              data-closed:fade-out-0
+              data-closed:zoom-out-95
+              data-open:animate-in
+              data-open:fade-in-0
+              data-open:zoom-in-95
+              data-[side=bottom]:slide-in-from-top-2
+              data-[side=inline-end]:slide-in-from-left-2
+              data-[side=inline-start]:slide-in-from-right-2
+              data-[side=left]:slide-in-from-right-2
+              data-[side=right]:slide-in-from-left-2
+              data-[side=top]:slide-in-from-bottom-2
+            `,
             className
           )}
           {...props}
@@ -80,7 +110,7 @@ export const PopoverDescription = ({
   return (
     <PopoverPrimitive.Description
       data-slot="popover-description"
-      className={cn('text-muted-foreground text-xs/relaxed', className)}
+      className={cn('text-xs/relaxed text-muted-foreground', className)}
       {...props}
     />
   );

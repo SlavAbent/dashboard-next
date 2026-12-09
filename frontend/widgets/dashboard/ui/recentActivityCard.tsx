@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { TypographyP } from '@dashboard/ui';
 import { TypographySmall } from '@dashboard/ui';
 import { formatRelativeTime } from '@lib/formatRelativeTime';
@@ -7,7 +8,7 @@ import { getBoard } from '@/entities/board/api/getBoard';
 
 import { DashboardCard } from './dashboardCard';
 
-const RECENT_TASKS_LIMIT = 5;
+const RECENT_TASKS_LIMIT = 4;
 
 export const RecentActivityCard = async () => {
   const { tasks } = await getBoard();
@@ -19,10 +20,11 @@ export const RecentActivityCard = async () => {
         new Date(a.updatedAt ?? a.createdAt).getTime()
     )
     .slice(0, RECENT_TASKS_LIMIT);
+  const hiddenTasksCount = Math.max(0, tasks.length - recentTasks.length);
 
   return (
     <DashboardCard title="Recent tasks">
-      <ul className="flex flex-col gap-1">
+      <ul className="flex min-h-0 flex-col gap-1 overflow-hidden">
         {recentTasks.map((task) => {
           const isEdited = task.updatedAt && task.updatedAt !== task.createdAt;
 
@@ -30,11 +32,32 @@ export const RecentActivityCard = async () => {
             <li key={task.id}>
               <Link
                 href={`/tasks?taskId=${task.id}`}
-                className="interactive-hover flex items-center justify-between gap-2 rounded-sm px-2 py-1.5">
-                <TypographyP text={task.text} className="truncate" />
+                className={tw`
+                  interactive-hover
+                  flex
+                  min-w-0
+                  items-center
+                  justify-between
+                  gap-2
+                  rounded-sm
+                  px-2
+                  py-1
+                `}>
+                <TypographyP
+                  text={task.text}
+                  className="min-w-0 truncate text-sm leading-5!"
+                />
                 <TypographySmall
                   text={`${isEdited ? 'Edited' : 'Added'} ${formatRelativeTime(task.updatedAt ?? task.createdAt)}`}
-                  className="text-muted-foreground shrink-0 font-normal"
+                  className={tw`
+                    max-w-28
+                    shrink-0
+                    truncate
+                    text-xs!
+                    font-normal
+                    text-muted-foreground
+                    sm:max-w-none
+                  `}
                 />
               </Link>
             </li>
@@ -45,6 +68,12 @@ export const RecentActivityCard = async () => {
           <TypographySmall
             text="No tasks yet"
             className="text-muted-foreground"
+          />
+        )}
+        {hiddenTasksCount > 0 && (
+          <TypographySmall
+            text={`+${hiddenTasksCount} more tasks`}
+            className="px-2 text-xs! font-normal text-muted-foreground"
           />
         )}
       </ul>

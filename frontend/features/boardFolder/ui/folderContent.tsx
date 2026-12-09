@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import { TypographyP } from '@dashboard/ui';
 import { ScheduleMeta } from '@dashboard/ui';
 import { cn } from '@lib/cn';
@@ -42,13 +43,26 @@ const FolderContent = ({
     <div
       data-folder-id={folderId}
       className={cn(
-        'bg-card text-card-foreground relative flex flex-col rounded-sm border',
+        'relative flex flex-col rounded-sm border bg-card text-card-foreground',
         priorityConfig[priority].cardBorderClassName,
         isDragging && 'opacity-60'
       )}>
       <span
         className={cn(
-          'absolute top-0 left-5 z-10 -translate-y-1/2 rounded-sm border px-1.5 py-0.5 text-[10px] leading-none font-medium',
+          tw`
+            absolute
+            top-0
+            left-5
+            z-10
+            -translate-y-1/2
+            rounded-sm
+            border
+            px-1.5
+            py-0.5
+            text-[10px]
+            leading-none
+            font-medium
+          `,
           priorityConfig[priority].cardBadgeClassName
         )}>
         {priorityConfig[priority].label}

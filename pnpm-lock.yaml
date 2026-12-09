@@ -223,10 +223,17 @@ importers:
         specifier: ^5
         version: 5.9.3
 
-  frontend: {}
+  frontend:
+    dependencies:
+      '@dashboard/tailwind':
+        specifier: workspace:*
+        version: link:../packages/tailwind
 
   packages/chat:
     dependencies:
+      '@dashboard/tailwind':
+        specifier: workspace:*
+        version: link:../tailwind
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -239,6 +246,9 @@ importers:
 
   packages/clock:
     dependencies:
+      '@dashboard/tailwind':
+        specifier: workspace:*
+        version: link:../tailwind
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -248,6 +258,9 @@ importers:
 
   packages/pomodoro:
     dependencies:
+      '@dashboard/tailwind':
+        specifier: workspace:*
+        version: link:../tailwind
       lucide-react:
         specifier: ^1.7.0
         version: 1.7.0(react@19.3.1)
@@ -260,6 +273,9 @@ importers:
 
   packages/weather:
     dependencies:
+      '@dashboard/tailwind':
+        specifier: workspace:*
+        version: link:../tailwind
       '@base-ui/react':
         specifier: ^1.4.0
         version: 1.4.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -278,6 +294,8 @@ importers:
       zustand:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.6.0(react@19.3.1))
+
+  packages/tailwind: {}
 
 packages:
 

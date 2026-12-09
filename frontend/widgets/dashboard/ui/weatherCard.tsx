@@ -7,7 +7,7 @@ import { DashboardCard } from './dashboardCard';
 export const WeatherCard = () => {
   return (
     <DashboardCard>
-      <WeatherContent />
+      <WeatherContent compact />
     </DashboardCard>
   );
 };

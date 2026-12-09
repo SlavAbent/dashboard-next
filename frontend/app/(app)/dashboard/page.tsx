@@ -1,9 +1,16 @@
 import { redirect } from 'next/navigation';
+import type { ReactNode } from 'react';
 
 import { auth } from '@/auth';
 import {
+  dashboardWidgetCatalog,
+  type DashboardWidgetId,
+} from '@/features/dashboardWidgets';
+import {
   BoardColumnsCard,
   ClockCard,
+  DashboardGrid,
+  type DashboardWidgetItem,
   PomodoroCard,
   RecentActivityCard,
   RecentMessagesCard,
@@ -18,29 +25,19 @@ export default async function Dashboard() {
     redirect('/login');
   }
 
-  return (
-    <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:gap-4 sm:p-4 xl:grid-cols-12 xl:p-8">
-      <div className="min-w-0 sm:col-span-1 xl:col-span-3">
-        <ClockCard />
-      </div>
-      <div className="min-w-0 sm:col-span-1 xl:col-span-3">
-        <PomodoroCard />
-      </div>
-      <div className="min-w-0 sm:col-span-1 xl:col-span-3">
-        <WeatherCard />
-      </div>
-      <div className="min-w-0 sm:col-span-1 xl:col-span-3">
-        <BoardColumnsCard />
-      </div>
-      <div className="min-w-0 sm:col-span-2 xl:col-span-6">
-        <TaskProgressCard />
-      </div>
-      <div className="min-w-0 sm:col-span-2 xl:col-span-6">
-        <RecentActivityCard />
-      </div>
-      <div className="min-w-0 sm:col-span-2 xl:col-span-6">
-        <RecentMessagesCard />
-      </div>
-    </div>
+  const widgetContent: Record<DashboardWidgetId, ReactNode> = {
+    clock: <ClockCard />,
+    pomodoro: <PomodoroCard />,
+    weather: <WeatherCard />,
+    'board-overview': <BoardColumnsCard />,
+    'task-progress': <TaskProgressCard />,
+    'recent-tasks': <RecentActivityCard />,
+    'recent-messages': <RecentMessagesCard />,
+  };
+
+  const widgets: DashboardWidgetItem[] = dashboardWidgetCatalog.map(
+    ({ id, size }) => ({ id, size, content: widgetContent[id] })
   );
+
+  return <DashboardGrid widgets={widgets} />;
 }

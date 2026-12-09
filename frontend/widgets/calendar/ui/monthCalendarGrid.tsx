@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { addDays, format, startOfMonth, startOfWeek } from 'date-fns';
 
 import type { CalendarViewMode } from '@/entities/calendar';
@@ -59,12 +60,26 @@ export const MonthCalendarGrid = ({
     <div
       role="grid"
       aria-label={format(currentMonth, 'MMMM yyyy')}
-      className={`border-border grid w-full ${gridClass} self-start rounded-sm border`}>
+      className={`grid w-full border-border ${gridClass} self-start rounded-sm border`}>
       {visibleWeekDays.map((day) => (
         <div
           key={day}
           role="columnheader"
-          className="bg-muted text-muted-foreground sticky top-0 z-30 border-r border-b px-2 py-2 text-center text-xs font-semibold last:border-r-0">
+          className={tw`
+            sticky
+            top-0
+            z-30
+            border-r
+            border-b
+            bg-muted
+            px-2
+            py-2
+            text-center
+            text-xs
+            font-semibold
+            text-muted-foreground
+            last:border-r-0
+          `}>
           {day}
         </div>
       ))}

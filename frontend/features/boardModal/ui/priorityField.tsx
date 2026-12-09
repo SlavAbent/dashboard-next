@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import { NativeSelect } from '@dashboard/ui';
 import { ErrorField } from '@dashboard/ui/forms';
 import { cn } from '@lib/cn';
@@ -43,7 +44,24 @@ export const PriorityField = () => {
               {...field}
               id={priorityId}
               containerClassName="w-full"
-              className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full cursor-pointer appearance-none rounded-sm border pr-8 pl-8 text-sm transition-colors outline-none focus-visible:ring-1">
+              className={tw`
+                h-9
+                w-full
+                cursor-pointer
+                appearance-none
+                rounded-sm
+                border
+                border-input
+                bg-background
+                pr-8
+                pl-8
+                text-sm
+                transition-colors
+                outline-none
+                focus-visible:border-ring
+                focus-visible:ring-1
+                focus-visible:ring-ring/50
+              `}>
               {priorities.map((priority) => (
                 <option key={priority} value={priority}>
                   {priorityConfig[priority].label}

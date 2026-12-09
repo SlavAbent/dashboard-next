@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { cn } from '@lib/cn';
 import type { ComponentProps } from 'react';
 
@@ -19,7 +20,15 @@ export const NativeSelect = ({
       aria-hidden="true"
       viewBox="0 0 16 16"
       fill="none"
-      className="text-muted-foreground pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2">
+      className={tw`
+        pointer-events-none
+        absolute
+        top-1/2
+        right-2.5
+        size-4
+        -translate-y-1/2
+        text-muted-foreground
+      `}>
       <path
         d="m4 6 4 4 4-4"
         stroke="currentColor"

@@ -1,3 +1,4 @@
+import { tw } from '@dashboard/tailwind';
 import { cn } from '@lib/cn';
 import { format, isSameDay, isSameMonth } from 'date-fns';
 import type { DragEvent } from 'react';
@@ -74,20 +75,51 @@ export const CalendarDayCell = ({
       onDragOver={(event) => event.preventDefault()}
       onDrop={handleDropOnDate}
       className={cn(
-        'bg-background group relative flex h-full min-h-36 flex-col overflow-hidden border-r border-b p-2 transition-colors last:border-r-0',
+        tw`
+          group
+          relative
+          flex
+          h-full
+          min-h-36
+          flex-col
+          overflow-hidden
+          border-r
+          border-b
+          bg-background
+          p-2
+          transition-colors
+          last:border-r-0
+        `,
         !isSameMonth(date, currentMonth) && 'opacity-45'
       )}>
       <button
         type="button"
         aria-label={`Add task for ${dateKey}`}
         onClick={() => onCreateTask(dateKey)}
-        className="focus-visible:ring-ring absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset"
+        className={tw`
+          absolute
+          inset-0
+          cursor-pointer
+          outline-none
+          focus-visible:ring-2
+          focus-visible:ring-ring
+          focus-visible:ring-inset
+        `}
       />
 
       <div className="pointer-events-none relative z-10 mb-2 flex shrink-0 items-center gap-2">
         <span
           className={cn(
-            'flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-medium',
+            tw`
+              flex
+              size-7
+              shrink-0
+              items-center
+              justify-center
+              rounded-full
+              text-sm
+              font-medium
+            `,
             isSameDay(date, new Date()) && 'bg-primary text-primary-foreground'
           )}>
           {format(date, 'd')}
@@ -110,7 +142,18 @@ export const CalendarDayCell = ({
           onClick={(event) => {
             if (event.target === event.currentTarget) onCreateTask(dateKey);
           }}
-          className="relative z-20 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain pr-1">
+          className={tw`
+            relative
+            z-20
+            flex
+            min-h-0
+            flex-1
+            flex-col
+            gap-1
+            overflow-y-auto
+            overscroll-contain
+            pr-1
+          `}>
           {visibleTasks.map((task) => (
             <CalendarTaskItem
               key={task.id}
@@ -124,7 +167,19 @@ export const CalendarDayCell = ({
       )}
 
       {visibleItems === 'folders' && folders.length > 0 && (
-        <div className="relative z-20 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain pr-1">
+        <div
+          className={tw`
+          relative
+          z-20
+          flex
+          min-h-0
+          flex-1
+          flex-col
+          gap-1
+          overflow-y-auto
+          overscroll-contain
+          pr-1
+        `}>
           {visibleFolders.map((folder) => (
             <CalendarFolderItem
               key={folder.id}
@@ -142,7 +197,16 @@ export const CalendarDayCell = ({
           type="button"
           aria-label={`Show ${hiddenCount} more ${hiddenCount === 1 ? 'item' : 'items'}`}
           onClick={() => toggleDateExpanded(dateKey)}
-          className="text-muted-foreground hover:text-foreground relative z-20 mt-1 text-left text-[10px] font-medium">
+          className={tw`
+            relative
+            z-20
+            mt-1
+            text-left
+            text-[10px]
+            font-medium
+            text-muted-foreground
+            hover:text-foreground
+          `}>
           +{hiddenCount} more
         </button>
       )}
@@ -152,7 +216,16 @@ export const CalendarDayCell = ({
             type="button"
             aria-label="Show fewer items"
             onClick={() => toggleDateExpanded(dateKey)}
-            className="text-muted-foreground hover:text-foreground relative z-20 mt-1 text-left text-[10px] font-medium">
+            className={tw`
+              relative
+              z-20
+              mt-1
+              text-left
+              text-[10px]
+              font-medium
+              text-muted-foreground
+              hover:text-foreground
+            `}>
             Show less
           </button>
         )}

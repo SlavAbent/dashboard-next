@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import {
   Ellipse,
   iconSize,
@@ -31,14 +32,27 @@ const ColumnHeader = ({ column }: ColumnHeaderType) => {
           <TypographyH3 text={column.title} />
           <TypographyP
             text={columnText}
-            className="text-muted-foreground leading-[145%]!"
+            className="leading-[145%]! text-muted-foreground"
           />
         </div>
       </div>
       <div
         role="button"
         onClick={() => openCreateFolder(column.id)}
-        className="bg-secondary text-secondary-foreground mb-4 flex max-h-10 min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-sm">
+        className={tw`
+          mb-4
+          flex
+          max-h-10
+          min-h-10
+          w-full
+          cursor-pointer
+          items-center
+          justify-center
+          gap-2
+          rounded-sm
+          bg-secondary
+          text-secondary-foreground
+        `}>
         <PlusIcon size={iconSize(16)} className="text-muted-foreground" />
         <TypographySmall
           text="Create Folder"

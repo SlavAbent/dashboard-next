@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import { MenuDropdown } from '@dashboard/ui';
 import { Index } from '@dashboard/ui';
 import { TypographySmall } from '@dashboard/ui';
@@ -81,13 +82,27 @@ const TaskFilters = () => {
         }
       />
 
-      <Index orientation="vertical" className="bg-border h-[50px] w-px" />
+      <Index orientation="vertical" className="h-[50px] w-px bg-border" />
 
       <button
         type="button"
         onClick={handleAddTask}
         disabled={taskFolders.length === 0}
-        className="button border-border flex h-10 cursor-pointer items-center gap-2 rounded-sm border px-3 py-1 disabled:cursor-not-allowed disabled:opacity-50">
+        className={tw`
+          button
+          flex
+          h-10
+          cursor-pointer
+          items-center
+          gap-2
+          rounded-sm
+          border
+          border-border
+          px-3
+          py-1
+          disabled:cursor-not-allowed
+          disabled:opacity-50
+        `}>
         <PlusIcon size={iconSize(16)} />
         <TypographySmall text="Add task" className="!leading-[150%]" />
       </button>

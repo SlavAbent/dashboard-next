@@ -5,6 +5,8 @@ import nextTypeScript from 'eslint-config-next/typescript';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
 
+import prettierConfig from './prettier.config.mjs';
+
 export default defineConfig([
   ...nextVitals,
   ...nextTypeScript,
@@ -35,6 +37,12 @@ export default defineConfig([
     },
   },
   prettierRecommended,
+  {
+    name: 'dashboard/prettier',
+    rules: {
+      'prettier/prettier': ['error', prettierConfig, { usePrettierrc: false }],
+    },
+  },
   globalIgnores([
     '**/node_modules/**',
     '**/build/**',

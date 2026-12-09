@@ -1,5 +1,6 @@
 'use client';
 
+import { tw } from '@dashboard/tailwind';
 import { Button, TypographyH3 } from '@dashboard/ui';
 import cn from 'clsx';
 import { usePathname } from 'next/navigation';
@@ -10,6 +11,10 @@ import type { BoardViewMode } from '@/entities/board';
 import { useViewStore } from '@/entities/board/model/list.store';
 import type { NavigationMenuItem } from '@/entities/navigation';
 import { CalendarNavigation } from '@/features/calendarNavigation';
+import {
+  AddWidgetsButton,
+  DashboardLockButton,
+} from '@/features/dashboardWidgets';
 import { TaskFilters } from '@/features/taskFilters';
 import { formatedTitle } from '@/shared/config/formattedTitle';
 import { RouteKey, routeToKeyMap } from '@/shared/config/routeMapping';
@@ -40,6 +45,7 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
   const showProfileDropdown =
     pageKey === RouteKey.HOME || pageKey === RouteKey.DASHBOARD;
   const showCalendarNavigation = pageKey === RouteKey.CALENDAR;
+  const showAddWidgets = pageKey === RouteKey.DASHBOARD;
 
   const handleFilterClick = (id: string, name: BoardViewMode) => {
     setActiveFilterId(id);
@@ -47,7 +53,23 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
   };
 
   return (
-    <div className="border-bottom flex min-h-14 min-w-0 flex-wrap items-center gap-2 px-3 py-2 sm:px-4 md:min-h-[69px] md:flex-nowrap md:px-8 md:py-0">
+    <div
+      className={tw`
+      border-bottom
+      flex
+      min-h-14
+      min-w-0
+      flex-wrap
+      items-center
+      gap-2
+      px-3
+      py-2
+      sm:px-4
+      md:min-h-[69px]
+      md:flex-nowrap
+      md:px-8
+      md:py-0
+    `}>
       {showProfileDropdown && (
         <Button
           type="button"
@@ -57,9 +79,9 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
           onClick={toggleNavigation}
           className="size-11 shrink-0 lg:hidden">
           <span className="flex flex-col gap-1" aria-hidden="true">
-            <span className="bg-foreground h-0.5 w-5 rounded-full" />
-            <span className="bg-foreground h-0.5 w-5 rounded-full" />
-            <span className="bg-foreground h-0.5 w-5 rounded-full" />
+            <span className="h-0.5 w-5 rounded-full bg-foreground" />
+            <span className="h-0.5 w-5 rounded-full bg-foreground" />
+            <span className="h-0.5 w-5 rounded-full bg-foreground" />
           </span>
         </Button>
       )}
@@ -95,6 +117,12 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
       {hasFilters && (
         <div className="w-full overflow-x-auto md:w-auto">
           <TaskFilters />
+        </div>
+      )}
+      {showAddWidgets && (
+        <div className="flex shrink-0 items-center gap-2">
+          <DashboardLockButton />
+          <AddWidgetsButton />
         </div>
       )}
     </div>
