@@ -14,7 +14,10 @@ export type BoardSnapshot = {
 export const getBoard = cache(async (): Promise<BoardSnapshot> => {
   const cookieStore = await cookies();
   const port = process.env.PORT ?? '3000';
-  const origin = process.env.APP_ORIGIN ?? `http://localhost:${port}`;
+  const origin =
+    process.env.BACKEND_INTERNAL_URL ??
+    process.env.APP_ORIGIN ??
+    `http://localhost:${port}`;
   const response = await fetch(`${origin}/api/v1/board`, {
     headers: { cookie: cookieStore.toString() },
     cache: 'no-store',

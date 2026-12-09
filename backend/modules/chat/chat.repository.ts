@@ -17,6 +17,14 @@ export class ChatRepository {
     });
     return toChatMessage(message);
   }
+
+  async findById(id: string): Promise<ChatMessage | null> {
+    const message = await prisma.message.findUnique({
+      where: { id },
+      include: { user: { select: { id: true, name: true } } },
+    });
+    return message ? toChatMessage(message) : null;
+  }
 }
 
 const toChatMessage = (message: {

@@ -2,7 +2,6 @@ import { createServer } from 'node:http';
 
 import nextEnv from '@next/env';
 import next from 'next';
-import { Server } from 'socket.io';
 
 const { loadEnvConfig } = nextEnv;
 
@@ -21,13 +20,12 @@ app.prepare().then(() => {
   Promise.all([
     import('./app.ts'),
     import('./env.ts'),
-    import('./modules/chat/chat.service.ts'),
+    import('./modules/chat/chat.socket.ts'),
     import('./shared/auth/session.ts'),
   ]).then(
-    ([{ createApp }, { env }, { ChatService }, { createSessionResolver }]) => {
+    ([{ createApp }, { env }, { attachChat }, { createSessionResolver }]) => {
       const resolveSession = createSessionResolver(env.appOrigin);
       const api = createApp({ resolveSession });
-      const chatService = new ChatService();
       const httpServer = createServer((req, res) => {
         const pathname = new URL(req.url ?? '/', env.appOrigin).pathname;
 
@@ -39,40 +37,7 @@ app.prepare().then(() => {
         handle(req, res);
       });
 
-      const io = new Server(httpServer, {
-        cors: {
-          origin: env.appOrigin,
-          credentials: true,
-        },
-      });
-
-      io.use(async (socket, next) => {
-        try {
-          const user = await resolveSession(socket.handshake.headers.cookie);
-
-          if (!user) return next(new Error('Authentication required'));
-
-          socket.data.user = user;
-          return next();
-        } catch (error) {
-          console.error('Socket authentication failed:', error);
-          return next(new Error('Authentication unavailable'));
-        }
-      });
-
-      io.on('connection', (socket) => {
-        socket.on('send-message', async (message) => {
-          try {
-            const chatMessage = await chatService.createMessage(
-              socket.data.user.id,
-              message
-            );
-            io.emit('receive-message', chatMessage);
-          } catch (error) {
-            console.error('Failed to send message:', error);
-          }
-        });
-      });
+      attachChat(httpServer, resolveSession, [env.appOrigin]);
 
       httpServer.listen(env.port, () => {
         console.log(`Server running on ${env.appOrigin}`);
