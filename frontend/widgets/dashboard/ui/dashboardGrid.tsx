@@ -51,7 +51,7 @@ export const DashboardGrid = ({ widgets }: DashboardGridProps) => {
   }, [availableIds, reconcileLayout]);
 
   const handleDragEnd = (event: DragEndEvent) => {
-    if (event.canceled) return;
+    if (isLocked || event.canceled) return;
 
     const { source } = event.operation;
     if (!isSortable(source)) return;
@@ -73,11 +73,11 @@ export const DashboardGrid = ({ widgets }: DashboardGridProps) => {
         className={tw`
         auto-flow-dense
         grid
-        auto-rows-[5rem]
+        auto-rows-20
         grid-cols-4
         gap-3
         p-3
-        sm:auto-rows-[6rem]
+        sm:auto-rows-24
         sm:grid-cols-8
         sm:gap-4
         sm:p-4
@@ -94,7 +94,7 @@ export const DashboardGrid = ({ widgets }: DashboardGridProps) => {
               id={widget.id}
               index={index}
               size={widget.size}
-              isEditing={!isLocked}
+              isLocked={isLocked}
               onRemove={() => removeWidget(widget.id)}>
               {widget.content}
             </SortableDashboardWidget>

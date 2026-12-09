@@ -19,10 +19,10 @@ export const ColorThemeSelector = ({
 
   return (
     <div className="px-1 pb-1">
-      <span className="text-xs text-muted-foreground">Цветовая палитра</span>
+      <span className="text-xs text-muted-foreground">Color palette</span>
       <div
         role="group"
-        aria-label="Цветовая палитра"
+        aria-label="Color palette"
         className="relative mt-2 grid grid-cols-3 rounded-full bg-muted p-1">
         <span
           aria-hidden
@@ -32,7 +32,7 @@ export const ColorThemeSelector = ({
               absolute
               inset-y-1
               left-1
-              w-[calc((100%_-_0.5rem)/3)]
+              w-[calc((100%-0.5rem)/3)]
               rounded-full
               bg-background
               shadow-sm

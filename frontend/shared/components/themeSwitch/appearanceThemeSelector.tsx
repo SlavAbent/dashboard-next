@@ -19,10 +19,10 @@ export const AppearanceThemeSelector = ({
 
   return (
     <div className="px-1 pb-2">
-      <span className="text-xs text-muted-foreground">Оформление</span>
+      <span className="text-xs text-muted-foreground">View style</span>
       <div
         role="group"
-        aria-label="Режим темы"
+        aria-label="Mode theme"
         className="relative mt-2 grid grid-cols-3 rounded-lg bg-muted p-1">
         <span
           aria-hidden
@@ -32,7 +32,7 @@ export const AppearanceThemeSelector = ({
               absolute
               inset-y-1
               left-1
-              w-[calc((100%_-_0.5rem)/3)]
+              w-[calc((100%-0.5rem)/3)]
               rounded-md
               bg-background
               shadow-sm

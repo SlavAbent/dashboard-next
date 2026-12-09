@@ -22,7 +22,7 @@ type SortableDashboardWidgetProps = {
   id: string;
   index: number;
   size: DashboardWidgetSize;
-  isEditing: boolean;
+  isLocked: boolean;
   onRemove: () => void;
   children: ReactNode;
 };
@@ -31,11 +31,15 @@ export const SortableDashboardWidget = ({
   id,
   index,
   size,
-  isEditing,
+  isLocked,
   onRemove,
   children,
 }: SortableDashboardWidgetProps) => {
-  const { ref, handleRef, isDragging } = useSortable({ id, index });
+  const { ref, handleRef, isDragging } = useSortable({
+    id,
+    index,
+    disabled: isLocked,
+  });
 
   return (
     <section
@@ -54,7 +58,7 @@ export const SortableDashboardWidget = ({
         widgetSizeClasses[size],
         isDragging && 'z-20 opacity-60'
       )}>
-      {isEditing && (
+      {!isLocked && (
         <div
           role="toolbar"
           aria-label={`${id} widget actions`}
