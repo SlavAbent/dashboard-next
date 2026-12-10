@@ -9,4 +9,8 @@ export const SOCKET_EVENTS = {
   LEAVE_ROOM: 'leave-room',
   SEND_MESSAGE: 'send-message',
   RECEIVE_MESSAGE: 'receive-message',
+  UPDATE_MESSAGE: 'update-message',
+  DELETE_MESSAGE: 'delete-message',
+  ROOM_RENAMED: 'room-renamed',
+  ROOM_DELETED: 'room-deleted',
 } as const;

@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 
 import { createApp } from './app.ts';
+import { createChatEventBus } from './modules/chat/chat.events.ts';
 import { attachChat } from './modules/chat/chat.socket.ts';
 import { createSessionResolver } from './shared/auth/session.ts';
 
@@ -20,12 +21,15 @@ const allowedOrigins = [
 if (process.env.APP_ORIGIN) allowedOrigins.push(process.env.APP_ORIGIN);
 
 const resolveSession = createSessionResolver(authOrigin);
-const server = createServer(createApp({ resolveSession }));
+const connectionString = process.env.DATABASE_URL_UNPOOLED;
+const chatEvents = createChatEventBus(connectionString);
+const server = createServer(createApp({ resolveSession, chatEvents }));
 attachChat(
   server,
   resolveSession,
   allowedOrigins,
-  process.env.DATABASE_URL_UNPOOLED
+  connectionString,
+  chatEvents
 );
 
 export default server;

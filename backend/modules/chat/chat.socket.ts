@@ -3,7 +3,7 @@ import type { Server as HttpServer } from 'node:http';
 import { Server } from 'socket.io';
 
 import type { SessionResolver } from '../../shared/auth/session.ts';
-import { createChatBroadcast } from './chat.broadcast.ts';
+import { type ChatEventBus, createChatEventBus } from './chat.events.ts';
 import { ChatService } from './chat.service.ts';
 
 type SocketAcknowledgement = (result: {
@@ -17,7 +17,8 @@ export const attachChat = (
   httpServer: HttpServer,
   resolveSession: SessionResolver,
   allowedOrigins: string[],
-  connectionString?: string
+  connectionString?: string,
+  eventBus: ChatEventBus = createChatEventBus(connectionString)
 ) => {
   const chatService = new ChatService();
   const io = new Server(httpServer, {
@@ -27,22 +28,45 @@ export const attachChat = (
       callback(null, !origin || allowedOrigins.includes(origin));
     },
   });
-  const broadcast = connectionString
-    ? createChatBroadcast(
-        connectionString,
-        (message) =>
-          io.to(roomChannel(message.roomId)).emit('receive-message', message),
-        () => {
-          for (const socket of io.sockets.sockets.values()) socket.conn.close();
-        }
-      )
-    : undefined;
+  eventBus.subscribe((event) => {
+    if (event.type === 'message-created') {
+      io.to(roomChannel(event.message.roomId)).emit(
+        'receive-message',
+        event.message
+      );
+      return;
+    }
+    if (event.type === 'message-updated') {
+      io.to(roomChannel(event.message.roomId)).emit(
+        'update-message',
+        event.message
+      );
+      return;
+    }
+    if (event.type === 'message-deleted') {
+      io.to(roomChannel(event.roomId)).emit('delete-message', {
+        roomId: event.roomId,
+        messageId: event.messageId,
+      });
+      return;
+    }
+    if (event.type === 'room-renamed') {
+      io.emit('room-renamed', event.room);
+      return;
+    }
+
+    io.emit('room-deleted', { roomId: event.roomId });
+    io.in(roomChannel(event.roomId)).socketsLeave(roomChannel(event.roomId));
+  });
+  eventBus.onDisconnect(() => {
+    for (const socket of io.sockets.sockets.values()) socket.conn.close();
+  });
 
   io.use(async (socket, next) => {
     try {
       const user = await resolveSession(socket.handshake.headers.cookie);
       if (!user) return next(new Error('Authentication required'));
-      await broadcast?.subscribe();
+      await eventBus.connect();
       socket.data.user = user;
       next();
     } catch (error) {
@@ -85,17 +109,8 @@ export const attachChat = (
             message
           );
           await socket.join(roomChannel(saved.roomId));
+          await eventBus.publish({ type: 'message-created', message: saved });
 
-          if (broadcast) {
-            try {
-              await broadcast.publish(saved.id);
-            } catch {
-              io.to(roomChannel(saved.roomId)).emit('receive-message', saved);
-              console.error('Failed to notify other chat instances');
-            }
-          } else {
-            io.to(roomChannel(saved.roomId)).emit('receive-message', saved);
-          }
           acknowledge?.({ ok: true });
         } catch {
           acknowledge?.({ ok: false, error: 'MESSAGE_SEND_FAILED' });

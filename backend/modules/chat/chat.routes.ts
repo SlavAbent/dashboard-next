@@ -7,7 +7,12 @@ export const createChatRouter = (controller = new ChatController()) => {
   router.get('/rooms', controller.getRooms);
   router.post('/rooms', controller.createRoom);
   router.post('/rooms/:roomId/join', controller.joinRoom);
+  router.delete('/rooms/:roomId/members/me', controller.leaveRoom);
+  router.patch('/rooms/:roomId', controller.renameRoom);
+  router.delete('/rooms/:roomId', controller.deleteRoom);
   router.get('/rooms/:roomId/messages', controller.getMessages);
+  router.patch('/rooms/:roomId/messages/:messageId', controller.updateMessage);
+  router.delete('/rooms/:roomId/messages/:messageId', controller.deleteMessage);
   router.get('/recent', controller.getRecentMessages);
   return router;
 };

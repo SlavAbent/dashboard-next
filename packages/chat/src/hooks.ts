@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { getChatMessages } from './api';
 import { socket, SOCKET_EVENTS } from './socket';
 import { useMessageStore } from './store';
-import type { ChatMessage } from './types';
+import type { ChatMessage, ChatRoomSummary } from './types';
 
 type SocketAcknowledgement = {
   ok: boolean;
@@ -19,6 +19,8 @@ export const useConnectChat = (
   hasRoomAccess: boolean
 ) => {
   const addMessage = useMessageStore((state) => state.addMessage);
+  const updateMessage = useMessageStore((state) => state.updateMessage);
+  const removeMessage = useMessageStore((state) => state.removeMessage);
   const setMessages = useMessageStore((state) => state.setMessages);
   const [connection, setConnection] = useState<{
     roomId: string | null;
@@ -48,6 +50,15 @@ export const useConnectChat = (
     const handleReceiveMessage = (message: ChatMessage) => {
       if (message.roomId === roomId) addMessage(message);
     };
+    const handleUpdateMessage = (message: ChatMessage) => {
+      if (message.roomId === roomId) updateMessage(message);
+    };
+    const handleDeleteMessage = (event: {
+      roomId: string;
+      messageId: string;
+    }) => {
+      if (event.roomId === roomId) removeMessage(event.messageId);
+    };
 
     const joinRoom = () => {
       socket.emit(
@@ -65,6 +76,8 @@ export const useConnectChat = (
     };
 
     socket.on(SOCKET_EVENTS.RECEIVE_MESSAGE, handleReceiveMessage);
+    socket.on(SOCKET_EVENTS.UPDATE_MESSAGE, handleUpdateMessage);
+    socket.on(SOCKET_EVENTS.DELETE_MESSAGE, handleDeleteMessage);
     socket.on('connect', joinRoom);
     socket.on(
       'connect_error',
@@ -78,14 +91,41 @@ export const useConnectChat = (
       active = false;
       socket.emit(SOCKET_EVENTS.LEAVE_ROOM, { roomId });
       socket.off(SOCKET_EVENTS.RECEIVE_MESSAGE, handleReceiveMessage);
+      socket.off(SOCKET_EVENTS.UPDATE_MESSAGE, handleUpdateMessage);
+      socket.off(SOCKET_EVENTS.DELETE_MESSAGE, handleDeleteMessage);
       socket.off('connect', joinRoom);
       socket.off('connect_error');
-      socket.disconnect();
     };
-  }, [addMessage, hasRoomAccess, roomId, setMessages]);
+  }, [
+    addMessage,
+    hasRoomAccess,
+    removeMessage,
+    roomId,
+    setMessages,
+    updateMessage,
+  ]);
 
   if (!roomId || !hasRoomAccess) return 'idle';
   return connection.roomId === roomId ? connection.state : 'loading';
+};
+
+export const useChatRoomEvents = (
+  onRenamed: (room: ChatRoomSummary) => void,
+  onDeleted: (roomId: string) => void
+) => {
+  useEffect(() => {
+    const handleRenamed = (room: ChatRoomSummary) => onRenamed(room);
+    const handleDeleted = ({ roomId }: { roomId: string }) => onDeleted(roomId);
+
+    socket.on(SOCKET_EVENTS.ROOM_RENAMED, handleRenamed);
+    socket.on(SOCKET_EVENTS.ROOM_DELETED, handleDeleted);
+    if (!socket.connected) socket.connect();
+
+    return () => {
+      socket.off(SOCKET_EVENTS.ROOM_RENAMED, handleRenamed);
+      socket.off(SOCKET_EVENTS.ROOM_DELETED, handleDeleted);
+    };
+  }, [onDeleted, onRenamed]);
 };
 
 export const useSendMessage = (roomId: string | null) => ({

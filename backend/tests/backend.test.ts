@@ -9,7 +9,10 @@ import { createBoardRouter } from '../modules/board/board.routes.ts';
 import { BoardService } from '../modules/board/board.service.ts';
 import { boardTemplate } from '../modules/board/board.template.ts';
 import type { BoardSnapshot } from '../modules/board/board.types.ts';
-import { hashRoomPassword } from '../modules/chat/chat.password.ts';
+import {
+  hashRoomPassword,
+  verifyRoomPassword,
+} from '../modules/chat/chat.password.ts';
 import { ChatService } from '../modules/chat/chat.service.ts';
 import { createFolderSchema } from '../modules/folder/folder.schemas.ts';
 import { FolderService } from '../modules/folder/folder.service.ts';
@@ -188,6 +191,7 @@ test('ChatService trims and validates message text before persistence', async ()
           userId,
           text,
           createdAt: new Date(0).toISOString(),
+          editedAt: null,
           author: { id: userId, firstName: 'Test', lastName: 'User' },
         };
       },
@@ -222,6 +226,31 @@ test('ChatService accepts a valid room password and persists membership', async 
   assert.deepEqual(addedMember, { roomId: 'room-1', userId: 'user-1' });
 });
 
+test('ChatService stores a salted room password hash instead of plaintext', async () => {
+  let storedPassword = '';
+  const service = new ChatService(
+    chatRepository({
+      createRoom: async (userId, name, passwordHash) => {
+        storedPassword = passwordHash;
+        return {
+          id: 'room-1',
+          name,
+          isMember: true,
+          isOwner: true,
+        };
+      },
+    })
+  );
+
+  await service.createRoom('user-1', {
+    name: 'Private',
+    password: 'password-123',
+  });
+
+  assert.notEqual(storedPassword, 'password-123');
+  assert.equal(await verifyRoomPassword('password-123', storedPassword), true);
+});
+
 test('ChatService rejects an invalid room password', async () => {
   const passwordHash = await hashRoomPassword('password-123');
   let addMemberCalls = 0;
@@ -242,6 +271,59 @@ test('ChatService rejects an invalid room password', async () => {
       error.code === 'INVALID_ROOM_PASSWORD'
   );
   assert.equal(addMemberCalls, 0);
+});
+
+test('ChatService restricts room management to its owner', async () => {
+  const service = new ChatService(
+    chatRepository({
+      renameRoom: async () => null,
+      deleteRoom: async () => false,
+    })
+  );
+
+  await assert.rejects(
+    () => service.renameRoom('user-2', 'room-1', { name: 'Renamed' }),
+    isNotFound
+  );
+  await assert.rejects(
+    () => service.deleteRoom('user-2', 'room-1'),
+    isNotFound
+  );
+});
+
+test('ChatService prevents the owner from leaving an orphaned room', async () => {
+  const service = new ChatService(
+    chatRepository({ leaveRoom: async () => 'owner' })
+  );
+
+  await assert.rejects(
+    () => service.leaveRoom('user-1', 'room-1'),
+    (error: unknown) =>
+      error instanceof Error &&
+      'code' in error &&
+      error.code === 'ROOM_OWNER_CANNOT_LEAVE'
+  );
+});
+
+test('ChatService edits and deletes only messages owned by the user', async () => {
+  const service = new ChatService(
+    chatRepository({
+      updateMessage: async () => null,
+      deleteMessage: async () => false,
+    })
+  );
+
+  await assert.rejects(
+    () =>
+      service.updateMessage('user-2', 'room-1', 'message-1', {
+        text: 'Changed',
+      }),
+    isNotFound
+  );
+  await assert.rejects(
+    () => service.deleteMessage('user-2', 'room-1', 'message-1'),
+    isNotFound
+  );
 });
 
 test('Express API authenticates protected routes and leaves health public', async () => {
@@ -346,9 +428,13 @@ const chatRepository = (
     id: 'room-1',
     name,
     isMember: true,
+    isOwner: true,
   }),
   findRoomPassword: async () => null,
   addMember: async () => undefined,
+  leaveRoom: async () => 'left',
+  renameRoom: async (roomId, _userId, name) => ({ id: roomId, name }),
+  deleteRoom: async () => true,
   isMember: async () => true,
   findAll: async () => [],
   findRecentForUser: async () => [],
@@ -358,7 +444,21 @@ const chatRepository = (
     userId,
     text,
     createdAt: new Date(0).toISOString(),
+    editedAt: null,
     author: { id: userId, firstName: 'Test', lastName: 'User' },
   }),
+  updateMessage: async (roomId, messageId, userId, text) => ({
+    id: messageId,
+    roomId,
+    userId,
+    text,
+    createdAt: new Date(0).toISOString(),
+    editedAt: new Date(1).toISOString(),
+    author: { id: userId, firstName: 'Test', lastName: 'User' },
+  }),
+  deleteMessage: async () => true,
   ...overrides,
 });
+
+const isNotFound = (error: unknown) =>
+  error instanceof Error && 'code' in error && error.code === 'NOT_FOUND';

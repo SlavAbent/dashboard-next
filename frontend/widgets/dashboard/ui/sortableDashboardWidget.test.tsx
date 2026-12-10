@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 
 import { SortableDashboardWidget } from './sortableDashboardWidget';
 
-const mockUseSortable = jest.fn(() => ({
+const mockUseSortable = jest.fn((_input: unknown) => ({
   ref: jest.fn(),
   handleRef: jest.fn(),
   isDragging: false,

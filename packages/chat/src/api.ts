@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatRoom } from './types';
+import type { ChatMessage, ChatRoom, ChatRoomSummary } from './types';
 
 type ApiErrorPayload = {
   error?: { code?: string; message?: string };
@@ -54,3 +54,35 @@ export const joinChatRoom = (roomId: string, password: string) =>
     method: 'POST',
     body: JSON.stringify({ password }),
   });
+
+export const leaveChatRoom = (roomId: string) =>
+  request<void>(`/api/v1/chat/rooms/${encodeURIComponent(roomId)}/members/me`, {
+    method: 'DELETE',
+  });
+
+export const renameChatRoom = (roomId: string, name: string) =>
+  request<ChatRoomSummary>(`/api/v1/chat/rooms/${encodeURIComponent(roomId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
+  });
+
+export const deleteChatRoom = (roomId: string) =>
+  request<void>(`/api/v1/chat/rooms/${encodeURIComponent(roomId)}`, {
+    method: 'DELETE',
+  });
+
+const messageUrl = (roomId: string, messageId: string) =>
+  `/api/v1/chat/rooms/${encodeURIComponent(roomId)}/messages/${encodeURIComponent(messageId)}`;
+
+export const updateChatMessage = (
+  roomId: string,
+  messageId: string,
+  text: string
+) =>
+  request<ChatMessage>(messageUrl(roomId, messageId), {
+    method: 'PATCH',
+    body: JSON.stringify({ text }),
+  });
+
+export const deleteChatMessage = (roomId: string, messageId: string) =>
+  request<void>(messageUrl(roomId, messageId), { method: 'DELETE' });
