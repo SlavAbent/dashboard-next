@@ -1,5 +1,10 @@
 import { prisma } from '../../../lib/prisma.ts';
-import type { ChatMessage, ChatRoom, RecentChatMessage } from './chat.types.ts';
+import type {
+  ChatMessage,
+  ChatRoom,
+  ChatRoomSummary,
+  RecentChatMessage,
+} from './chat.types.ts';
 
 const messageInclude = {
   user: { select: { id: true, name: true } },
@@ -12,6 +17,7 @@ export class ChatRepository {
       select: {
         id: true,
         name: true,
+        createdById: true,
         members: {
           where: { userId },
           select: { userId: true },
@@ -24,6 +30,7 @@ export class ChatRepository {
       id: room.id,
       name: room.name,
       isMember: room.members.length > 0,
+      isOwner: room.createdById === userId,
     }));
   }
 
@@ -42,7 +49,7 @@ export class ChatRepository {
       select: { id: true, name: true },
     });
 
-    return { ...room, isMember: true };
+    return { ...room, isMember: true, isOwner: true };
   }
 
   async findRoomPassword(roomId: string): Promise<{
@@ -60,6 +67,42 @@ export class ChatRepository {
       create: { roomId, userId },
       update: {},
     });
+  }
+
+  async leaveRoom(
+    roomId: string,
+    userId: string
+  ): Promise<'left' | 'owner' | 'not-member'> {
+    const membership = await prisma.chatRoomMember.findUnique({
+      where: { roomId_userId: { roomId, userId } },
+      select: { room: { select: { createdById: true } } },
+    });
+    if (!membership) return 'not-member';
+    if (membership.room.createdById === userId) return 'owner';
+
+    const result = await prisma.chatRoomMember.deleteMany({
+      where: { roomId, userId },
+    });
+    return result.count > 0 ? 'left' : 'not-member';
+  }
+
+  async renameRoom(
+    roomId: string,
+    userId: string,
+    name: string
+  ): Promise<ChatRoomSummary | null> {
+    const result = await prisma.chatRoom.updateMany({
+      where: { id: roomId, createdById: userId },
+      data: { name },
+    });
+    return result.count > 0 ? { id: roomId, name } : null;
+  }
+
+  async deleteRoom(roomId: string, userId: string): Promise<boolean> {
+    const result = await prisma.chatRoom.deleteMany({
+      where: { id: roomId, createdById: userId },
+    });
+    return result.count > 0;
   }
 
   async isMember(roomId: string, userId: string): Promise<boolean> {
@@ -118,6 +161,30 @@ export class ChatRepository {
     return mapped;
   }
 
+  async updateMessage(
+    roomId: string,
+    messageId: string,
+    userId: string,
+    text: string
+  ): Promise<ChatMessage | null> {
+    const result = await prisma.message.updateMany({
+      where: { id: messageId, roomId, userId },
+      data: { text, editedAt: new Date() },
+    });
+    return result.count > 0 ? this.findById(messageId) : null;
+  }
+
+  async deleteMessage(
+    roomId: string,
+    messageId: string,
+    userId: string
+  ): Promise<boolean> {
+    const result = await prisma.message.deleteMany({
+      where: { id: messageId, roomId, userId },
+    });
+    return result.count > 0;
+  }
+
   async findById(id: string): Promise<ChatMessage | null> {
     const message = await prisma.message.findUnique({
       where: { id },
@@ -133,6 +200,7 @@ const toChatMessage = (message: {
   userId: string;
   text: string;
   createdAt: Date;
+  editedAt: Date | null;
   user: { id: string; name: string | null };
 }): ChatMessage | null => {
   if (!message.roomId) return null;
@@ -148,6 +216,7 @@ const toChatMessage = (message: {
     userId: message.userId,
     text: message.text,
     createdAt: message.createdAt.toISOString(),
+    editedAt: message.editedAt?.toISOString() ?? null,
     author: { id: message.user.id, firstName, lastName: lastName.join(' ') },
   };
 };

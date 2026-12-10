@@ -21,11 +21,19 @@ app.prepare().then(() => {
     import('./app.ts'),
     import('./env.ts'),
     import('./modules/chat/chat.socket.ts'),
+    import('./modules/chat/chat.events.ts'),
     import('./shared/auth/session.ts'),
   ]).then(
-    ([{ createApp }, { env }, { attachChat }, { createSessionResolver }]) => {
+    ([
+      { createApp },
+      { env },
+      { attachChat },
+      { createChatEventBus },
+      { createSessionResolver },
+    ]) => {
       const resolveSession = createSessionResolver(env.appOrigin);
-      const api = createApp({ resolveSession });
+      const chatEvents = createChatEventBus();
+      const api = createApp({ resolveSession, chatEvents });
       const httpServer = createServer((req, res) => {
         const pathname = new URL(req.url ?? '/', env.appOrigin).pathname;
 
@@ -37,7 +45,13 @@ app.prepare().then(() => {
         handle(req, res);
       });
 
-      attachChat(httpServer, resolveSession, [env.appOrigin]);
+      attachChat(
+        httpServer,
+        resolveSession,
+        [env.appOrigin],
+        undefined,
+        chatEvents
+      );
 
       httpServer.listen(env.port, () => {
         console.log(`Server running on ${env.appOrigin}`);

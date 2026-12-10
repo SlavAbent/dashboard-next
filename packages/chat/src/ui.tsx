@@ -5,13 +5,23 @@ import {
   type ButtonHTMLAttributes,
   type FormEvent,
   type InputHTMLAttributes,
+  useCallback,
   useEffect,
   useRef,
   useState,
 } from 'react';
 
-import { ChatApiError, createChatRoom, joinChatRoom } from './api';
-import { useConnectChat, useSendMessage } from './hooks';
+import {
+  ChatApiError,
+  createChatRoom,
+  deleteChatMessage,
+  deleteChatRoom,
+  joinChatRoom,
+  leaveChatRoom,
+  renameChatRoom,
+  updateChatMessage,
+} from './api';
+import { useChatRoomEvents, useConnectChat, useSendMessage } from './hooks';
 import { useMessageStore } from './store';
 import type { ChatMessage, ChatRoom, CurrentUser } from './types';
 
@@ -147,6 +157,44 @@ export const ChatBoard = ({
     setSelectedRoomId(room.id);
   };
 
+  const handleRoomRenamed = useCallback(
+    (updatedRoom: Pick<ChatRoom, 'id' | 'name'>) => {
+      setRooms((current) =>
+        current.map((room) =>
+          room.id === updatedRoom.id
+            ? { ...room, name: updatedRoom.name }
+            : room
+        )
+      );
+    },
+    []
+  );
+
+  const handleRoomDeleted = useCallback(
+    (roomId: string) => {
+      const remainingRooms = rooms.filter((room) => room.id !== roomId);
+      setRooms(remainingRooms);
+      setSelectedRoomId((selected) =>
+        selected === roomId
+          ? (remainingRooms.find((room) => room.isMember)?.id ??
+            remainingRooms[0]?.id ??
+            null)
+          : selected
+      );
+    },
+    [rooms]
+  );
+
+  const handleRoomLeft = (roomId: string) => {
+    setRooms((current) =>
+      current.map((room) =>
+        room.id === roomId ? { ...room, isMember: false } : room
+      )
+    );
+  };
+
+  useChatRoomEvents(handleRoomRenamed, handleRoomDeleted);
+
   return (
     <div className="grid h-full min-h-0 min-w-0 grid-cols-1 gap-3 p-3 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-4 md:p-6">
       <aside className="flex min-h-0 flex-col gap-3 rounded-md border p-3">
@@ -199,10 +247,14 @@ export const ChatBoard = ({
 
         {selectedRoom?.isMember && (
           <RoomMessages
+            key={selectedRoom.id}
             room={selectedRoom}
             messageId={messageId}
             currentUser={currentUser}
             connectionState={connectionState}
+            onRoomLeft={handleRoomLeft}
+            onRoomRenamed={handleRoomRenamed}
+            onRoomDeleted={handleRoomDeleted}
           />
         )}
       </main>
@@ -345,6 +397,9 @@ type RoomMessagesProps = {
   messageId?: string;
   currentUser?: CurrentUser;
   connectionState: 'idle' | 'loading' | 'ready' | 'error';
+  onRoomLeft: (roomId: string) => void;
+  onRoomRenamed: (room: Pick<ChatRoom, 'id' | 'name'>) => void;
+  onRoomDeleted: (roomId: string) => void;
 };
 
 const RoomMessages = ({
@@ -352,10 +407,18 @@ const RoomMessages = ({
   messageId,
   currentUser,
   connectionState,
+  onRoomLeft,
+  onRoomRenamed,
+  onRoomDeleted,
 }: RoomMessagesProps) => {
   const [value, setValue] = useState('');
   const [sendError, setSendError] = useState('');
+  const [roomActionError, setRoomActionError] = useState('');
+  const [renaming, setRenaming] = useState(false);
+  const [roomName, setRoomName] = useState(room.name);
   const allMessages = useMessageStore((state) => state.messages);
+  const updateStoredMessage = useMessageStore((state) => state.updateMessage);
+  const removeStoredMessage = useMessageStore((state) => state.removeMessage);
   const messages = allMessages.filter((message) => message.roomId === room.id);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const previousMessagesCountRef = useRef(0);
@@ -396,12 +459,93 @@ const RoomMessages = ({
     }
   };
 
+  const handleRenameRoom = async (event: FormEvent) => {
+    event.preventDefault();
+    setRoomActionError('');
+    try {
+      const updatedRoom = await renameChatRoom(room.id, roomName);
+      onRoomRenamed(updatedRoom);
+      setRenaming(false);
+    } catch {
+      setRoomActionError('Could not rename the room.');
+    }
+  };
+
+  const handleLeaveRoom = async () => {
+    if (!window.confirm(`Leave “${room.name}”?`)) return;
+    setRoomActionError('');
+    try {
+      await leaveChatRoom(room.id);
+      onRoomLeft(room.id);
+    } catch {
+      setRoomActionError('Could not leave the room.');
+    }
+  };
+
+  const handleDeleteRoom = async () => {
+    if (!window.confirm(`Delete “${room.name}” and all its messages?`)) return;
+    setRoomActionError('');
+    try {
+      await deleteChatRoom(room.id);
+      onRoomDeleted(room.id);
+    } catch {
+      setRoomActionError('Could not delete the room.');
+    }
+  };
+
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col gap-3 p-3 sm:p-5">
-      <header className="border-b pb-3">
-        <h2 className="font-semibold">{room.name}</h2>
-        <p className="text-xs text-muted-foreground">Private room</p>
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b pb-3">
+        <div className="min-w-0 flex-1">
+          {renaming ? (
+            <form onSubmit={handleRenameRoom} className="flex gap-2">
+              <Input
+                aria-label="Room name"
+                value={roomName}
+                onChange={(event) => setRoomName(event.target.value)}
+                maxLength={80}
+                autoFocus
+                required
+              />
+              <Button type="submit">Save</Button>
+              <Button onClick={() => setRenaming(false)}>Cancel</Button>
+            </form>
+          ) : (
+            <>
+              <h2 className="truncate font-semibold">{room.name}</h2>
+              <p className="text-xs text-muted-foreground">Private room</p>
+            </>
+          )}
+        </div>
+        {!renaming && (
+          <div className="flex gap-2">
+            {room.isOwner ? (
+              <>
+                <Button
+                  onClick={() => {
+                    setRoomName(room.name);
+                    setRenaming(true);
+                  }}>
+                  Rename
+                </Button>
+                <Button
+                  onClick={() => void handleDeleteRoom()}
+                  className="text-destructive">
+                  Delete room
+                </Button>
+              </>
+            ) : (
+              <Button onClick={() => void handleLeaveRoom()}>Leave room</Button>
+            )}
+          </div>
+        )}
       </header>
+
+      {roomActionError && (
+        <p role="alert" className="text-xs text-destructive">
+          {roomActionError}
+        </p>
+      )}
 
       <div
         ref={messagesContainerRef}
@@ -426,6 +570,8 @@ const RoomMessages = ({
             key={message.id}
             message={message}
             isCurrentUser={message.userId === currentUser?.id}
+            onUpdated={updateStoredMessage}
+            onDeleted={removeStoredMessage}
           />
         ))}
       </div>
@@ -464,14 +610,52 @@ const RoomMessages = ({
 const MessageItem = ({
   message,
   isCurrentUser,
+  onUpdated,
+  onDeleted,
 }: {
   message: ChatMessage;
   isCurrentUser: boolean;
+  onUpdated: (message: ChatMessage) => void;
+  onDeleted: (messageId: string) => void;
 }) => {
+  const [editing, setEditing] = useState(false);
+  const [value, setValue] = useState(message.text);
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const createdAtTime = new Date(message.createdAt).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
   });
+
+  const handleUpdate = async (event: FormEvent) => {
+    event.preventDefault();
+    setError('');
+    setSubmitting(true);
+    try {
+      const updated = await updateChatMessage(
+        message.roomId,
+        message.id,
+        value
+      );
+      onUpdated(updated);
+      setEditing(false);
+    } catch {
+      setError('Could not edit the message.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm('Delete this message?')) return;
+    setError('');
+    try {
+      await deleteChatMessage(message.roomId, message.id);
+      onDeleted(message.id);
+    } catch {
+      setError('Could not delete the message.');
+    }
+  };
 
   return (
     <div
@@ -487,12 +671,67 @@ const MessageItem = ({
             <p className="text-sm font-bold">
               {message.author?.firstName} {message.author?.lastName}
             </p>
-            <p className="text-[10px] text-muted-foreground">{createdAtTime}</p>
+            <p className="text-[10px] text-muted-foreground">
+              {createdAtTime}
+              {message.editedAt ? ' · edited' : ''}
+            </p>
           </div>
         </div>
-        <p className="text-xs wrap-anywhere text-muted-foreground">
-          {message.text}
-        </p>
+        {editing ? (
+          <form
+            onSubmit={handleUpdate}
+            className="flex min-w-64 flex-col gap-2">
+            <Input
+              aria-label="Edit message"
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              maxLength={2000}
+              autoFocus
+              required
+            />
+            <div className="flex gap-2">
+              <Button type="submit" disabled={submitting}>
+                {submitting ? 'Saving…' : 'Save'}
+              </Button>
+              <Button
+                onClick={() => {
+                  setValue(message.text);
+                  setEditing(false);
+                  setError('');
+                }}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <p className="text-xs wrap-anywhere text-muted-foreground">
+            {message.text}
+          </p>
+        )}
+        {isCurrentUser && !editing && (
+          <div className="mt-2 flex gap-3 text-xs">
+            <button
+              type="button"
+              className="cursor-pointer text-muted-foreground hover:text-foreground"
+              onClick={() => {
+                setValue(message.text);
+                setEditing(true);
+              }}>
+              Edit
+            </button>
+            <button
+              type="button"
+              className="cursor-pointer text-destructive"
+              onClick={() => void handleDelete()}>
+              Delete
+            </button>
+          </div>
+        )}
+        {error && (
+          <p role="alert" className="mt-2 text-xs text-destructive">
+            {error}
+          </p>
+        )}
       </div>
     </div>
   );

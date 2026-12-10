@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { AppError, notFound } from '../../shared/errors/app-error.ts';
+import { AppError, conflict, notFound } from '../../shared/errors/app-error.ts';
+import type { ChatEventBus } from './chat.events.ts';
 import { hashRoomPassword, verifyRoomPassword } from './chat.password.ts';
 import { ChatRepository } from './chat.repository.ts';
 
@@ -11,6 +12,7 @@ const createRoomSchema = z.object({
   password: passwordSchema,
 });
 const joinRoomSchema = z.object({ password: passwordSchema });
+const renameRoomSchema = z.object({ name: z.string().trim().min(1).max(80) });
 const messageSchema = z.object({
   roomId: roomIdSchema,
   text: z.string().trim().min(1).max(2000),
@@ -23,14 +25,24 @@ export class ChatService {
     | 'createRoom'
     | 'findRoomPassword'
     | 'addMember'
+    | 'leaveRoom'
+    | 'renameRoom'
+    | 'deleteRoom'
     | 'isMember'
     | 'findAll'
     | 'findRecentForUser'
     | 'create'
+    | 'updateMessage'
+    | 'deleteMessage'
   >;
+  private readonly events?: Pick<ChatEventBus, 'publish'>;
 
-  constructor(repository: ChatService['repository'] = new ChatRepository()) {
+  constructor(
+    repository: ChatService['repository'] = new ChatRepository(),
+    events?: Pick<ChatEventBus, 'publish'>
+  ) {
     this.repository = repository;
+    this.events = events;
   }
 
   getRooms(userId: string) {
@@ -56,6 +68,35 @@ export class ChatService {
     await this.repository.addMember(roomId, userId);
   }
 
+  async leaveRoom(userId: string, roomIdInput: unknown) {
+    const roomId = roomIdSchema.parse(roomIdInput);
+    const result = await this.repository.leaveRoom(roomId, userId);
+    if (result === 'owner') {
+      throw conflict(
+        'ROOM_OWNER_CANNOT_LEAVE',
+        'The room owner must delete the room'
+      );
+    }
+    if (result === 'not-member') throw notFound('Chat room membership');
+  }
+
+  async renameRoom(userId: string, roomIdInput: unknown, input: unknown) {
+    const roomId = roomIdSchema.parse(roomIdInput);
+    const { name } = renameRoomSchema.parse(input);
+    const room = await this.repository.renameRoom(roomId, userId, name);
+    if (!room) throw notFound('Chat room');
+    await this.events?.publish({ type: 'room-renamed', room });
+    return room;
+  }
+
+  async deleteRoom(userId: string, roomIdInput: unknown) {
+    const roomId = roomIdSchema.parse(roomIdInput);
+    if (!(await this.repository.deleteRoom(roomId, userId))) {
+      throw notFound('Chat room');
+    }
+    await this.events?.publish({ type: 'room-deleted', roomId });
+  }
+
   async ensureMember(userId: string, roomIdInput: unknown) {
     const roomId = roomIdSchema.parse(roomIdInput);
     if (!(await this.repository.isMember(roomId, userId))) {
@@ -76,6 +117,45 @@ export class ChatService {
   async createMessage(userId: string, input: unknown) {
     const { roomId, text } = messageSchema.parse(input);
     await this.ensureMember(userId, roomId);
-    return this.repository.create(userId, roomId, text);
+    const message = await this.repository.create(userId, roomId, text);
+    await this.events?.publish({ type: 'message-created', message });
+    return message;
+  }
+
+  async updateMessage(
+    userId: string,
+    roomIdInput: unknown,
+    messageIdInput: unknown,
+    input: unknown
+  ) {
+    const roomId = await this.ensureMember(userId, roomIdInput);
+    const messageId = roomIdSchema.parse(messageIdInput);
+    const { text } = messageSchema.pick({ text: true }).parse(input);
+    const message = await this.repository.updateMessage(
+      roomId,
+      messageId,
+      userId,
+      text
+    );
+    if (!message) throw notFound('Chat message');
+    await this.events?.publish({ type: 'message-updated', message });
+    return message;
+  }
+
+  async deleteMessage(
+    userId: string,
+    roomIdInput: unknown,
+    messageIdInput: unknown
+  ) {
+    const roomId = await this.ensureMember(userId, roomIdInput);
+    const messageId = roomIdSchema.parse(messageIdInput);
+    if (!(await this.repository.deleteMessage(roomId, messageId, userId))) {
+      throw notFound('Chat message');
+    }
+    await this.events?.publish({
+      type: 'message-deleted',
+      roomId,
+      messageId,
+    });
   }
 }

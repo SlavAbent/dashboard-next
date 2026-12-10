@@ -6,11 +6,16 @@ import { useMessageStore } from './store';
 import { ChatBoard } from './ui';
 
 jest.mock('./hooks', () => ({
+  useChatRoomEvents: () => undefined,
   useConnectChat: () => 'idle',
   useSendMessage: () => ({ sendMessage: jest.fn() }),
 }));
 
 describe('ChatBoard room access', () => {
+  beforeAll(() => {
+    Element.prototype.scrollTo = jest.fn();
+  });
+
   beforeEach(() => {
     useMessageStore.setState({ messages: [] });
   });
@@ -24,6 +29,7 @@ describe('ChatBoard room access', () => {
           userId: 'user-1',
           text: 'private message',
           createdAt: new Date(0).toISOString(),
+          editedAt: null,
           author: { id: 'user-1', firstName: 'Test', lastName: 'User' },
         },
       ],
@@ -31,7 +37,14 @@ describe('ChatBoard room access', () => {
 
     render(
       <ChatBoard
-        initialRooms={[{ id: 'room-1', name: 'Private', isMember: false }]}
+        initialRooms={[
+          {
+            id: 'room-1',
+            name: 'Private',
+            isMember: false,
+            isOwner: false,
+          },
+        ]}
       />
     );
 
@@ -40,5 +53,40 @@ describe('ChatBoard room access', () => {
       'password'
     );
     expect(screen.queryByText('private message')).not.toBeInTheDocument();
+  });
+
+  it('shows owner and author actions for the current user', () => {
+    useMessageStore.setState({
+      messages: [
+        {
+          id: 'message-1',
+          roomId: 'room-1',
+          userId: 'user-1',
+          text: 'my message',
+          createdAt: new Date(0).toISOString(),
+          editedAt: null,
+          author: { id: 'user-1', firstName: 'Test', lastName: 'User' },
+        },
+      ],
+    });
+
+    render(
+      <ChatBoard
+        currentUser={{ id: 'user-1', firstName: 'Test', lastName: 'User' }}
+        initialRooms={[
+          {
+            id: 'room-1',
+            name: 'Private',
+            isMember: true,
+            isOwner: true,
+          },
+        ]}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Rename' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Delete room' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeVisible();
   });
 });

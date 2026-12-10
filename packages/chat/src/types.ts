@@ -8,7 +8,10 @@ export type ChatRoom = {
   id: string;
   name: string;
   isMember: boolean;
+  isOwner: boolean;
 };
+
+export type ChatRoomSummary = Pick<ChatRoom, 'id' | 'name'>;
 
 export type ChatMessage = {
   id: string;
@@ -16,6 +19,7 @@ export type ChatMessage = {
   userId: string;
   text: string;
   createdAt: string;
+  editedAt: string | null;
   author: ChatAuthor | null;
 };
 

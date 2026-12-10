@@ -12,6 +12,9 @@ export type Priority = (typeof priorities)[number];
 export type DatabasePriority = Uppercase<Priority>;
 
 export function toDatabasePriority(value: Priority): DatabasePriority;
+export function toDatabasePriority(
+  value: Priority | undefined
+): DatabasePriority | undefined;
 export function toDatabasePriority(value: Priority | undefined) {
   return value?.toUpperCase() as DatabasePriority | undefined;
 }
