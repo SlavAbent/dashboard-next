@@ -30,6 +30,7 @@ export default async function Chat({ searchParams }: ChatProps) {
       initialRoomId={roomId}
       initialRooms={rooms}
       isChatAdmin={permissions.isChatAdmin}
+      canApproveRooms={permissions.canApproveRooms}
       currentUser={{
         id: session.user.id,
         firstName,

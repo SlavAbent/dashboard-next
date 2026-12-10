@@ -4,19 +4,23 @@ import type { AuthenticatedRequest } from '../../shared/auth/session.ts';
 import {
   type ChatAdminResolver,
   createChatAdminResolver,
+  isChatRoomApprovalAuthority,
 } from './chat.admin.ts';
 import { ChatService } from './chat.service.ts';
 
 export class ChatController {
   private readonly service: ChatService;
   private readonly isChatAdmin: ChatAdminResolver;
+  private readonly canApproveRooms: ChatAdminResolver;
 
   constructor(
     service = new ChatService(),
-    isChatAdmin: ChatAdminResolver = createChatAdminResolver([])
+    isChatAdmin: ChatAdminResolver = createChatAdminResolver([]),
+    canApproveRooms: ChatAdminResolver = isChatRoomApprovalAuthority
   ) {
     this.service = service;
     this.isChatAdmin = isChatAdmin;
+    this.canApproveRooms = canApproveRooms;
   }
 
   getRooms = async (req: Request, res: Response) => {
@@ -26,7 +30,10 @@ export class ChatController {
   };
 
   getPermissions = (req: Request, res: Response) => {
-    res.json({ isChatAdmin: this.isChatAdmin(user(req)) });
+    res.json({
+      isChatAdmin: this.isChatAdmin(user(req)),
+      canApproveRooms: this.canApproveRooms(user(req)),
+    });
   };
 
   createRoom = async (req: Request, res: Response) => {
@@ -36,7 +43,8 @@ export class ChatController {
         await this.service.createRoom(
           userId(req),
           req.body,
-          this.isChatAdmin(user(req))
+          this.isChatAdmin(user(req)),
+          this.canApproveRooms(user(req))
         )
       );
   };
@@ -45,7 +53,7 @@ export class ChatController {
     await this.service.reviewRoom(
       req.params.roomId,
       req.body,
-      this.isChatAdmin(user(req))
+      this.canApproveRooms(user(req))
     );
     res.sendStatus(204);
   };

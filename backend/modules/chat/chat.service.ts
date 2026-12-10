@@ -52,14 +52,19 @@ export class ChatService {
     return rooms.map((room) => ({ ...room, isChatAdmin }));
   }
 
-  async createRoom(userId: string, input: unknown, isChatAdmin = false) {
+  async createRoom(
+    userId: string,
+    input: unknown,
+    isChatAdmin = false,
+    canApproveRooms = false
+  ) {
     const { name, password } = createRoomSchema.parse(input);
     const passwordHash = await hashRoomPassword(password);
     const room = await this.repository.createRoom(
       userId,
       name,
       passwordHash,
-      isChatAdmin
+      canApproveRooms
     );
     if (room.isPending) {
       await this.events?.publish({
@@ -70,8 +75,12 @@ export class ChatService {
     return { ...room, isChatAdmin };
   }
 
-  async reviewRoom(roomIdInput: unknown, input: unknown, isChatAdmin = false) {
-    if (!isChatAdmin) {
+  async reviewRoom(
+    roomIdInput: unknown,
+    input: unknown,
+    canApproveRooms = false
+  ) {
+    if (!canApproveRooms) {
       throw new AppError(403, 'CHAT_ADMIN_REQUIRED', 'Chat admin required');
     }
     const roomId = roomIdSchema.parse(roomIdInput);

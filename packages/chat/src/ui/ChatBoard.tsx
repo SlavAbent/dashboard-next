@@ -15,6 +15,7 @@ type ChatBoardProps = {
   currentUser?: CurrentUser;
   initialRooms: ChatRoom[];
   isChatAdmin?: boolean;
+  canApproveRooms?: boolean;
 };
 
 export const ChatBoard = ({
@@ -23,6 +24,7 @@ export const ChatBoard = ({
   currentUser,
   initialRooms,
   isChatAdmin = initialRooms.some((room) => room.isChatAdmin),
+  canApproveRooms = isChatAdmin,
 }: ChatBoardProps) => {
   const [rooms, setRooms] = useState(initialRooms);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(() => {
@@ -171,26 +173,32 @@ export const ChatBoard = ({
 
         <div className="flex min-h-0 gap-1.5 overflow-x-auto md:flex-1 md:flex-col md:gap-2 md:overflow-y-auto">
           {rooms.map((room) =>
-            room.isPending && room.isChatAdmin ? (
+            room.isPending ? (
               <div
                 key={room.id}
                 className="flex min-w-48 shrink-0 flex-col gap-2 rounded-sm border border-amber-500/50 p-2 text-xs md:min-w-0">
                 <span className="truncate font-medium">{room.name}</span>
-                <span className="text-muted-foreground">Approval needed</span>
-                <div className="flex gap-1">
-                  <button
-                    type="button"
-                    onClick={() => void handleReview(room.id, true)}
-                    className="rounded border px-2 py-1 hover:bg-muted">
-                    Approve
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleReview(room.id, false)}
-                    className="rounded border px-2 py-1 text-destructive hover:bg-muted">
-                    Reject
-                  </button>
-                </div>
+                <span className="text-muted-foreground">
+                  {canApproveRooms
+                    ? 'Approval needed'
+                    : 'Waiting for owner approval'}
+                </span>
+                {canApproveRooms && (
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => void handleReview(room.id, true)}
+                      className="rounded border px-2 py-1 hover:bg-muted">
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleReview(room.id, false)}
+                      className="rounded border px-2 py-1 text-destructive hover:bg-muted">
+                      Reject
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <button
