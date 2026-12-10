@@ -11,6 +11,7 @@ export type ChatRoom = {
   isMember: boolean;
   isOwner: boolean;
   isChatAdmin?: boolean;
+  isPending?: boolean;
 };
 
 export type ChatRoomSummary = Pick<ChatRoom, 'id' | 'name'>;

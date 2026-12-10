@@ -25,8 +25,29 @@ export class ChatController {
     );
   };
 
+  getPermissions = (req: Request, res: Response) => {
+    res.json({ isChatAdmin: this.isChatAdmin(user(req)) });
+  };
+
   createRoom = async (req: Request, res: Response) => {
-    res.status(201).json(await this.service.createRoom(userId(req), req.body));
+    res
+      .status(201)
+      .json(
+        await this.service.createRoom(
+          userId(req),
+          req.body,
+          this.isChatAdmin(user(req))
+        )
+      );
+  };
+
+  reviewRoom = async (req: Request, res: Response) => {
+    await this.service.reviewRoom(
+      req.params.roomId,
+      req.body,
+      this.isChatAdmin(user(req))
+    );
+    res.sendStatus(204);
   };
 
   joinRoom = async (req: Request, res: Response) => {

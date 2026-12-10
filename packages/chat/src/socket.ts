@@ -13,4 +13,6 @@ export const SOCKET_EVENTS = {
   DELETE_MESSAGE: 'delete-message',
   ROOM_RENAMED: 'room-renamed',
   ROOM_DELETED: 'room-deleted',
+  ROOM_REQUESTED: 'room-requested',
+  ROOM_REVIEWED: 'room-reviewed',
 } as const;

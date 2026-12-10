@@ -29,10 +29,12 @@ export const CreateRoomDropdown = () => {
         <div className="absolute top-full right-0 z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] rounded-md border bg-popover p-3 text-popover-foreground shadow-md">
           <CreateRoomForm
             onCreated={(room) => {
-              setOpen(false);
-              window.dispatchEvent(
-                new CustomEvent('chat:room-created', { detail: room })
-              );
+              setOpen(room.isPending === true);
+              if (!room.isPending) {
+                window.dispatchEvent(
+                  new CustomEvent('chat:room-created', { detail: room })
+                );
+              }
             }}
             className="border-0 pt-0"
           />
@@ -52,17 +54,20 @@ export const CreateRoomForm = ({
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setError('');
+    setSubmitted(false);
     setSubmitting(true);
     try {
       const room = await createChatRoom(name, password);
       onCreated(room);
       setName('');
       setPassword('');
+      setSubmitted(room.isPending === true);
     } catch {
       setError(
         'Could not create the room. Use at least 8 password characters.'
@@ -77,6 +82,11 @@ export const CreateRoomForm = ({
       onSubmit={handleSubmit}
       className={joinClasses('flex flex-col gap-2 border-t pt-3', className)}>
       <h2 className="text-sm font-semibold">Create room</h2>
+      {submitted && (
+        <p role="status" className="text-xs text-muted-foreground">
+          Request sent. The room will appear after admin approval.
+        </p>
+      )}
       <label className="flex flex-col gap-1 text-xs">
         Room name
         <Input

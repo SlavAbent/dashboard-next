@@ -59,6 +59,17 @@ export const attachChat = (
       io.emit('room-renamed', event.room);
       return;
     }
+    if (event.type === 'room-requested') {
+      io.emit('room-requested', event.room);
+      return;
+    }
+    if (event.type === 'room-reviewed') {
+      io.emit('room-reviewed', {
+        roomId: event.roomId,
+        approved: event.approved,
+      });
+      return;
+    }
 
     io.emit('room-deleted', { roomId: event.roomId });
     io.in(roomChannel(event.roomId)).socketsLeave(roomChannel(event.roomId));

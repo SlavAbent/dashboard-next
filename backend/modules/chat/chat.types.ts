@@ -21,6 +21,7 @@ export type ChatRoom = {
   isMember: boolean;
   isOwner: boolean;
   isChatAdmin?: boolean;
+  isPending?: boolean;
 };
 
 export type ChatRoomSummary = Pick<ChatRoom, 'id' | 'name'>;
@@ -30,6 +31,8 @@ export type ChatEvent =
   | { type: 'message-updated'; message: ChatMessage }
   | { type: 'message-deleted'; roomId: string; messageId: string }
   | { type: 'room-renamed'; room: ChatRoomSummary }
+  | { type: 'room-requested'; room: ChatRoomSummary }
+  | { type: 'room-reviewed'; roomId: string; approved: boolean }
   | { type: 'room-deleted'; roomId: string };
 
 export type RecentChatMessage = ChatMessage & {

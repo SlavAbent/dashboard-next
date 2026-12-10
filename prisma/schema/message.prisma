@@ -13,13 +13,20 @@ model Message {
   @@index([roomId, createdAt])
 }
 
+enum ChatRoomStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model ChatRoom {
-  id           String   @id @default(cuid())
+  id           String         @id @default(cuid())
   name         String
   passwordHash String
   createdById  String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  status       ChatRoomStatus @default(PENDING)
 
   creator  User             @relation("ChatRoomCreator", fields: [createdById], references: [id], onDelete: Cascade)
   members  ChatRoomMember[]
