@@ -28,6 +28,8 @@ export class ChatService {
     | 'leaveRoom'
     | 'renameRoom'
     | 'deleteRoom'
+    | 'reviewRoom'
+    | 'isApproved'
     | 'isMember'
     | 'findAll'
     | 'findRecentForUser'
@@ -46,14 +48,38 @@ export class ChatService {
   }
 
   async getRooms(userId: string, isChatAdmin = false) {
-    const rooms = await this.repository.findRooms(userId);
+    const rooms = await this.repository.findRooms(userId, isChatAdmin);
     return rooms.map((room) => ({ ...room, isChatAdmin }));
   }
 
-  async createRoom(userId: string, input: unknown) {
+  async createRoom(userId: string, input: unknown, isChatAdmin = false) {
     const { name, password } = createRoomSchema.parse(input);
     const passwordHash = await hashRoomPassword(password);
-    return this.repository.createRoom(userId, name, passwordHash);
+    const room = await this.repository.createRoom(
+      userId,
+      name,
+      passwordHash,
+      isChatAdmin
+    );
+    if (room.isPending) {
+      await this.events?.publish({
+        type: 'room-requested',
+        room: { id: room.id, name: room.name },
+      });
+    }
+    return { ...room, isChatAdmin };
+  }
+
+  async reviewRoom(roomIdInput: unknown, input: unknown, isChatAdmin = false) {
+    if (!isChatAdmin) {
+      throw new AppError(403, 'CHAT_ADMIN_REQUIRED', 'Chat admin required');
+    }
+    const roomId = roomIdSchema.parse(roomIdInput);
+    const { approved } = z.object({ approved: z.boolean() }).parse(input);
+    if (!(await this.repository.reviewRoom(roomId, approved))) {
+      throw notFound('Pending chat room');
+    }
+    await this.events?.publish({ type: 'room-reviewed', roomId, approved });
   }
 
   async joinRoom(
@@ -115,6 +141,9 @@ export class ChatService {
     isChatAdmin = false
   ) {
     const roomId = roomIdSchema.parse(roomIdInput);
+    if (!(await this.repository.isApproved(roomId))) {
+      throw notFound('Chat room');
+    }
     if (!isChatAdmin && !(await this.repository.isMember(roomId, userId))) {
       throw new AppError(403, 'ROOM_ACCESS_DENIED', 'Room access denied');
     }

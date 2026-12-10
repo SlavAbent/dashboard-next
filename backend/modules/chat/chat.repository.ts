@@ -11,13 +11,17 @@ const messageInclude = {
 } as const;
 
 export class ChatRepository {
-  async findRooms(userId: string): Promise<ChatRoom[]> {
+  async findRooms(userId: string, isChatAdmin = false): Promise<ChatRoom[]> {
     const rooms = await prisma.chatRoom.findMany({
+      where: isChatAdmin
+        ? { status: { not: 'REJECTED' } }
+        : { status: 'APPROVED' },
       orderBy: { createdAt: 'asc' },
       select: {
         id: true,
         name: true,
         createdById: true,
+        status: true,
         members: {
           where: { userId },
           select: { userId: true },
@@ -31,34 +35,73 @@ export class ChatRepository {
       name: room.name,
       isMember: room.members.length > 0,
       isOwner: room.createdById === userId,
+      isPending: room.status === 'PENDING',
     }));
   }
 
   async createRoom(
     userId: string,
     name: string,
-    passwordHash: string
+    passwordHash: string,
+    isChatAdmin = false
   ): Promise<ChatRoom> {
     const room = await prisma.chatRoom.create({
       data: {
         name,
         passwordHash,
         createdById: userId,
-        members: { create: { userId } },
+        status: isChatAdmin ? 'APPROVED' : 'PENDING',
+        ...(isChatAdmin ? { members: { create: { userId } } } : {}),
       },
-      select: { id: true, name: true },
+      select: { id: true, name: true, status: true },
     });
 
-    return { ...room, isMember: true, isOwner: true };
+    return {
+      id: room.id,
+      name: room.name,
+      isMember: isChatAdmin,
+      isOwner: true,
+      isPending: room.status === 'PENDING',
+    };
+  }
+
+  async reviewRoom(roomId: string, approved: boolean): Promise<boolean> {
+    return prisma.$transaction(async (transaction) => {
+      const result = await transaction.chatRoom.updateMany({
+        where: { id: roomId, status: 'PENDING' },
+        data: { status: approved ? 'APPROVED' : 'REJECTED' },
+      });
+      if (result.count === 0) return false;
+      if (approved) {
+        const room = await transaction.chatRoom.findUniqueOrThrow({
+          where: { id: roomId },
+          select: { createdById: true },
+        });
+        await transaction.chatRoomMember.upsert({
+          where: { roomId_userId: { roomId, userId: room.createdById } },
+          create: { roomId, userId: room.createdById },
+          update: {},
+        });
+      }
+      return true;
+    });
   }
 
   async findRoomPassword(roomId: string): Promise<{
     passwordHash: string;
   } | null> {
     return prisma.chatRoom.findUnique({
-      where: { id: roomId },
+      where: { id: roomId, status: 'APPROVED' },
       select: { passwordHash: true },
     });
+  }
+
+  async isApproved(roomId: string): Promise<boolean> {
+    const room = await prisma.chatRoom.findFirst({
+      where: { id: roomId, status: 'APPROVED' },
+      select: { id: true },
+    });
+    return Boolean(room);
   }
 
   async addMember(roomId: string, userId: string): Promise<void> {

@@ -49,6 +49,14 @@ export const createChatRoom = (name: string, password: string) =>
     body: JSON.stringify({ name, password }),
   });
 
+export const reviewChatRoom = (roomId: string, approved: boolean) =>
+  request<void>(`/api/v1/chat/rooms/${encodeURIComponent(roomId)}/review`, {
+    method: 'PATCH',
+    body: JSON.stringify({ approved }),
+  });
+
+export const getChatRooms = () => request<ChatRoom[]>('/api/v1/chat/rooms');
+
 export const joinChatRoom = (roomId: string, password?: string) =>
   request<void>(`/api/v1/chat/rooms/${encodeURIComponent(roomId)}/join`, {
     method: 'POST',

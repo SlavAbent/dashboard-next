@@ -111,21 +111,30 @@ export const useConnectChat = (
 
 export const useChatRoomEvents = (
   onRenamed: (room: ChatRoomSummary) => void,
-  onDeleted: (roomId: string) => void
+  onDeleted: (roomId: string) => void,
+  onRequested?: (room: ChatRoomSummary) => void,
+  onReviewed?: (event: { roomId: string; approved: boolean }) => void
 ) => {
   useEffect(() => {
     const handleRenamed = (room: ChatRoomSummary) => onRenamed(room);
     const handleDeleted = ({ roomId }: { roomId: string }) => onDeleted(roomId);
+    const handleRequested = (room: ChatRoomSummary) => onRequested?.(room);
+    const handleReviewed = (event: { roomId: string; approved: boolean }) =>
+      onReviewed?.(event);
 
     socket.on(SOCKET_EVENTS.ROOM_RENAMED, handleRenamed);
     socket.on(SOCKET_EVENTS.ROOM_DELETED, handleDeleted);
+    socket.on(SOCKET_EVENTS.ROOM_REQUESTED, handleRequested);
+    socket.on(SOCKET_EVENTS.ROOM_REVIEWED, handleReviewed);
     if (!socket.connected) socket.connect();
 
     return () => {
       socket.off(SOCKET_EVENTS.ROOM_RENAMED, handleRenamed);
       socket.off(SOCKET_EVENTS.ROOM_DELETED, handleDeleted);
+      socket.off(SOCKET_EVENTS.ROOM_REQUESTED, handleRequested);
+      socket.off(SOCKET_EVENTS.ROOM_REVIEWED, handleReviewed);
     };
-  }, [onDeleted, onRenamed]);
+  }, [onDeleted, onRenamed, onRequested, onReviewed]);
 };
 
 export const useSendMessage = (roomId: string | null) => ({

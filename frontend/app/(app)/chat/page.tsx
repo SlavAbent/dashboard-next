@@ -1,5 +1,5 @@
 import { ChatBoard } from '@dashboard/chat';
-import { getChatRooms } from '@dashboard/chat/server';
+import { getChatPermissions, getChatRooms } from '@dashboard/chat/server';
 import { redirect } from 'next/navigation';
 
 import { auth } from '@/auth';
@@ -14,7 +14,10 @@ export default async function Chat({ searchParams }: ChatProps) {
 
   if (!session?.user?.id) redirect('/login');
 
-  const rooms = await getChatRooms();
+  const [rooms, permissions] = await Promise.all([
+    getChatRooms(),
+    getChatPermissions(),
+  ]);
 
   const [firstName = 'User', ...lastName] = (session.user.name ?? '')
     .trim()
@@ -26,6 +29,7 @@ export default async function Chat({ searchParams }: ChatProps) {
       messageId={messageId}
       initialRoomId={roomId}
       initialRooms={rooms}
+      isChatAdmin={permissions.isChatAdmin}
       currentUser={{
         id: session.user.id,
         firstName,

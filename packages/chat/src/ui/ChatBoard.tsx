@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+import { getChatRooms, reviewChatRoom } from '../api';
 import { useChatRoomEvents, useConnectChat } from '../hooks';
 import type { ChatRoom, CurrentUser } from '../types';
 import { joinClasses } from './primitives';
@@ -13,6 +14,7 @@ type ChatBoardProps = {
   initialRoomId?: string;
   currentUser?: CurrentUser;
   initialRooms: ChatRoom[];
+  isChatAdmin?: boolean;
 };
 
 export const ChatBoard = ({
@@ -20,6 +22,7 @@ export const ChatBoard = ({
   initialRoomId,
   currentUser,
   initialRooms,
+  isChatAdmin = initialRooms.some((room) => room.isChatAdmin),
 }: ChatBoardProps) => {
   const [rooms, setRooms] = useState(initialRooms);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(() => {
@@ -27,9 +30,9 @@ export const ChatBoard = ({
       (room) => room.id === initialRoomId
     );
     return (
-      requestedRoom?.id ??
-      initialRooms.find((room) => room.isMember)?.id ??
-      initialRooms[0]?.id ??
+      (requestedRoom && !requestedRoom.isPending ? requestedRoom.id : null) ??
+      initialRooms.find((room) => !room.isPending && room.isMember)?.id ??
+      initialRooms.find((room) => !room.isPending)?.id ??
       null
     );
   });
@@ -82,8 +85,9 @@ export const ChatBoard = ({
       setRooms(remainingRooms);
       setSelectedRoomId((selected) =>
         selected === roomId
-          ? (remainingRooms.find((room) => room.isMember)?.id ??
-            remainingRooms[0]?.id ??
+          ? (remainingRooms.find((room) => !room.isPending && room.isMember)
+              ?.id ??
+            remainingRooms.find((room) => !room.isPending)?.id ??
             null)
           : selected
       );
@@ -99,7 +103,61 @@ export const ChatBoard = ({
     );
   };
 
-  useChatRoomEvents(handleRoomRenamed, handleRoomDeleted);
+  const handleRoomRequested = useCallback(
+    (requested: Pick<ChatRoom, 'id' | 'name'>) => {
+      if (!isChatAdmin) return;
+      setRooms((current) =>
+        current.some((room) => room.id === requested.id)
+          ? current
+          : [
+              ...current,
+              {
+                ...requested,
+                isPending: true,
+                isMember: false,
+                isOwner: false,
+                isChatAdmin: true,
+              },
+            ]
+      );
+    },
+    [isChatAdmin]
+  );
+  const handleRoomReviewed = useCallback(
+    ({ roomId, approved }: { roomId: string; approved: boolean }) => {
+      if (!approved) {
+        handleRoomDeleted(roomId);
+        return;
+      }
+      void getChatRooms()
+        .then(setRooms)
+        .catch(() => undefined);
+    },
+    [handleRoomDeleted]
+  );
+  const handleReview = async (roomId: string, approved: boolean) => {
+    try {
+      await reviewChatRoom(roomId, approved);
+      if (!approved) {
+        handleRoomDeleted(roomId);
+      } else {
+        setRooms((current) =>
+          current.map((room) =>
+            room.id === roomId ? { ...room, isPending: false } : room
+          )
+        );
+      }
+    } catch {
+      window.alert('Could not review this room request.');
+    }
+  };
+
+  useChatRoomEvents(
+    handleRoomRenamed,
+    handleRoomDeleted,
+    handleRoomRequested,
+    handleRoomReviewed
+  );
 
   return (
     <div className="grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-2 p-2 md:grid-cols-[16rem_minmax(0,1fr)] md:grid-rows-1 md:gap-4 md:p-6">
@@ -112,26 +170,49 @@ export const ChatBoard = ({
         </div>
 
         <div className="flex min-h-0 gap-1.5 overflow-x-auto md:flex-1 md:flex-col md:gap-2 md:overflow-y-auto">
-          {rooms.map((room) => (
-            <button
-              key={room.id}
-              type="button"
-              aria-pressed={room.id === selectedRoomId}
-              onClick={() => setSelectedRoomId(room.id)}
-              className={joinClasses(
-                'flex min-h-8 max-w-36 shrink-0 items-center justify-between gap-1 rounded-sm border px-2 py-1 text-left text-xs sm:min-h-9 sm:max-w-44 sm:px-2.5 sm:text-sm md:min-h-10 md:max-w-none md:gap-2 md:px-3 md:py-2',
-                room.id === selectedRoomId
-                  ? 'border-primary bg-primary/10'
-                  : 'border-border'
-              )}>
-              <span className="truncate">{room.name}</span>
-              <span
-                className="text-xs text-muted-foreground"
-                aria-label={room.isMember ? 'Joined' : 'Password required'}>
-                {room.isMember ? 'Joined' : 'Locked'}
-              </span>
-            </button>
-          ))}
+          {rooms.map((room) =>
+            room.isPending && room.isChatAdmin ? (
+              <div
+                key={room.id}
+                className="flex min-w-48 shrink-0 flex-col gap-2 rounded-sm border border-amber-500/50 p-2 text-xs md:min-w-0">
+                <span className="truncate font-medium">{room.name}</span>
+                <span className="text-muted-foreground">Approval needed</span>
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => void handleReview(room.id, true)}
+                    className="rounded border px-2 py-1 hover:bg-muted">
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleReview(room.id, false)}
+                    className="rounded border px-2 py-1 text-destructive hover:bg-muted">
+                    Reject
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                key={room.id}
+                type="button"
+                aria-pressed={room.id === selectedRoomId}
+                onClick={() => setSelectedRoomId(room.id)}
+                className={joinClasses(
+                  'flex min-h-8 max-w-36 shrink-0 items-center justify-between gap-1 rounded-sm border px-2 py-1 text-left text-xs sm:min-h-9 sm:max-w-44 sm:px-2.5 sm:text-sm md:min-h-10 md:max-w-none md:gap-2 md:px-3 md:py-2',
+                  room.id === selectedRoomId
+                    ? 'border-primary bg-primary/10'
+                    : 'border-border'
+                )}>
+                <span className="truncate">{room.name}</span>
+                <span
+                  className="text-xs text-muted-foreground"
+                  aria-label={room.isMember ? 'Joined' : 'Password required'}>
+                  {room.isMember ? 'Joined' : 'Locked'}
+                </span>
+              </button>
+            )
+          )}
           {rooms.length === 0 && (
             <p className="text-sm text-muted-foreground">No rooms yet.</p>
           )}

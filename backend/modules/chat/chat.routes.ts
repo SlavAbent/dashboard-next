@@ -4,8 +4,10 @@ import { ChatController } from './chat.controller.ts';
 
 export const createChatRouter = (controller = new ChatController()) => {
   const router = Router();
+  router.get('/permissions', controller.getPermissions);
   router.get('/rooms', controller.getRooms);
   router.post('/rooms', controller.createRoom);
+  router.patch('/rooms/:roomId/review', controller.reviewRoom);
   router.post('/rooms/:roomId/join', controller.joinRoom);
   router.delete('/rooms/:roomId/members/me', controller.leaveRoom);
   router.patch('/rooms/:roomId', controller.renameRoom);
