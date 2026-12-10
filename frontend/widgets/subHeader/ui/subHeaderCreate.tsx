@@ -1,5 +1,6 @@
 'use client';
 
+import { CreateRoomDropdown } from '@dashboard/chat';
 import { tw } from '@dashboard/tailwind';
 import { Button, TypographyH3 } from '@dashboard/ui';
 import cn from 'clsx';
@@ -46,6 +47,7 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
     pageKey === RouteKey.HOME || pageKey === RouteKey.DASHBOARD;
   const showCalendarNavigation = pageKey === RouteKey.CALENDAR;
   const showAddWidgets = pageKey === RouteKey.DASHBOARD;
+  const showChatRoomCreate = pageKey === RouteKey.CHAT;
 
   const handleFilterClick = (id: string, name: BoardViewMode) => {
     setActiveFilterId(id);
@@ -114,11 +116,12 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
             })}
         </div>
       </div>
-      {hasFilters && (
+      {hasFilters && !showChatRoomCreate && (
         <div className="w-full overflow-x-auto md:w-auto">
           <TaskFilters />
         </div>
       )}
+      {showChatRoomCreate && <CreateRoomDropdown />}
       {showAddWidgets && (
         <div className="flex shrink-0 items-center gap-2">
           <DashboardLockButton />

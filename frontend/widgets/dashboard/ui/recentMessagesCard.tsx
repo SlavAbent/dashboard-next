@@ -1,4 +1,4 @@
-import { getRecentChatMessages } from '@dashboard/chat';
+import { getRecentChatMessages } from '@dashboard/chat/server';
 import { TypographyP } from '@dashboard/ui';
 import { TypographySmall } from '@dashboard/ui';
 import { formatRelativeTime } from '@lib/formatRelativeTime';

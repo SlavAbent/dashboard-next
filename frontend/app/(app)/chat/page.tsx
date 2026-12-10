@@ -1,4 +1,5 @@
-import { ChatBoard, getChatRooms } from '@dashboard/chat';
+import { ChatBoard } from '@dashboard/chat';
+import { getChatRooms } from '@dashboard/chat/server';
 import { redirect } from 'next/navigation';
 
 import { auth } from '@/auth';

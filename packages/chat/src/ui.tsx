@@ -1,6 +1,7 @@
 'use client';
 
 import { tw } from '@dashboard/tailwind';
+import { Plus } from 'lucide-react';
 import {
   type ButtonHTMLAttributes,
   type FormEvent,
@@ -152,10 +153,21 @@ export const ChatBoard = ({
     );
   };
 
-  const handleRoomCreated = (room: ChatRoom) => {
-    setRooms((current) => [...current, room]);
-    setSelectedRoomId(room.id);
-  };
+  useEffect(() => {
+    const handleRoomCreatedEvent = (event: Event) => {
+      const room = (event as CustomEvent<ChatRoom>).detail;
+      if (!room?.id) return;
+      setRooms((current) =>
+        current.some((item) => item.id === room.id)
+          ? current
+          : [...current, room]
+      );
+      setSelectedRoomId(room.id);
+    };
+    window.addEventListener('chat:room-created', handleRoomCreatedEvent);
+    return () =>
+      window.removeEventListener('chat:room-created', handleRoomCreatedEvent);
+  }, []);
 
   const handleRoomRenamed = useCallback(
     (updatedRoom: Pick<ChatRoom, 'id' | 'name'>) => {
@@ -196,8 +208,8 @@ export const ChatBoard = ({
   useChatRoomEvents(handleRoomRenamed, handleRoomDeleted);
 
   return (
-    <div className="grid h-full min-h-0 min-w-0 grid-cols-1 gap-3 p-3 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-4 md:p-6">
-      <aside className="flex min-h-0 flex-col gap-3 rounded-md border p-3">
+    <div className="grid h-full min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] gap-2 p-2 md:grid-cols-[16rem_minmax(0,1fr)] md:grid-rows-1 md:gap-4 md:p-6">
+      <aside className="flex min-h-0 flex-col gap-2 overflow-hidden rounded-md border p-2 md:gap-3 md:p-3">
         <div>
           <h1 className="text-lg font-semibold">Chat rooms</h1>
           <p className="text-xs text-muted-foreground">
@@ -205,7 +217,7 @@ export const ChatBoard = ({
           </p>
         </div>
 
-        <div className="flex min-h-0 flex-1 gap-2 overflow-x-auto md:flex-col md:overflow-y-auto">
+        <div className="flex min-h-0 gap-1.5 overflow-x-auto md:flex-1 md:flex-col md:gap-2 md:overflow-y-auto">
           {rooms.map((room) => (
             <button
               key={room.id}
@@ -213,7 +225,7 @@ export const ChatBoard = ({
               aria-pressed={room.id === selectedRoomId}
               onClick={() => setSelectedRoomId(room.id)}
               className={joinClasses(
-                'flex min-h-10 shrink-0 items-center justify-between gap-2 rounded-sm border px-3 py-2 text-left text-sm md:w-full',
+                'flex min-h-8 max-w-36 shrink-0 items-center justify-between gap-1 rounded-sm border px-2 py-1 text-left text-xs sm:min-h-9 sm:max-w-44 sm:px-2.5 sm:text-sm md:min-h-10 md:max-w-none md:gap-2 md:px-3 md:py-2',
                 room.id === selectedRoomId
                   ? 'border-primary bg-primary/10'
                   : 'border-border'
@@ -230,8 +242,6 @@ export const ChatBoard = ({
             <p className="text-sm text-muted-foreground">No rooms yet.</p>
           )}
         </div>
-
-        <CreateRoomForm onCreated={handleRoomCreated} />
       </aside>
 
       <main className="flex min-h-0 min-w-0 flex-col rounded-md border">
@@ -262,10 +272,37 @@ export const ChatBoard = ({
   );
 };
 
-const CreateRoomForm = ({
+export const CreateRoomDropdown = () => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        aria-label="Create room"
+        className="button inline-flex h-10 cursor-pointer items-center gap-2 rounded-sm border border-border px-3 text-sm font-medium hover:bg-muted">
+        <Plus size={16} aria-hidden="true" /> Create room
+      </button>
+      {open && (
+        <div className="absolute top-full right-0 z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] rounded-md border bg-popover p-3 text-popover-foreground shadow-md">
+          <CreateRoomForm
+            onCreated={() => setOpen(false)}
+            className="border-0 pt-0"
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const CreateRoomForm = ({
   onCreated,
+  className,
 }: {
   onCreated: (room: ChatRoom) => void;
+  className?: string;
 }) => {
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
@@ -279,6 +316,9 @@ const CreateRoomForm = ({
     try {
       const room = await createChatRoom(name, password);
       onCreated(room);
+      window.dispatchEvent(
+        new CustomEvent('chat:room-created', { detail: room })
+      );
       setName('');
       setPassword('');
     } catch {
@@ -291,7 +331,9 @@ const CreateRoomForm = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-2 border-t pt-3">
+    <form
+      onSubmit={handleSubmit}
+      className={joinClasses('flex flex-col gap-2 border-t pt-3', className)}>
       <h2 className="text-sm font-semibold">Create room</h2>
       <label className="flex flex-col gap-1 text-xs">
         Room name
