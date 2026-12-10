@@ -7,7 +7,7 @@ import type {
 } from './chat.types.ts';
 
 const messageInclude = {
-  user: { select: { id: true, name: true } },
+  user: { select: { id: true, name: true, image: true } },
 } as const;
 
 export class ChatRepository {
@@ -201,7 +201,7 @@ const toChatMessage = (message: {
   text: string;
   createdAt: Date;
   editedAt: Date | null;
-  user: { id: string; name: string | null };
+  user: { id: string; name: string | null; image: string | null };
 }): ChatMessage | null => {
   if (!message.roomId) return null;
 
@@ -217,6 +217,11 @@ const toChatMessage = (message: {
     text: message.text,
     createdAt: message.createdAt.toISOString(),
     editedAt: message.editedAt?.toISOString() ?? null,
-    author: { id: message.user.id, firstName, lastName: lastName.join(' ') },
+    author: {
+      id: message.user.id,
+      firstName,
+      lastName: lastName.join(' '),
+      image: message.user.image,
+    },
   };
 };

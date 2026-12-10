@@ -2,6 +2,7 @@ export type ChatAuthor = {
   id: string;
   firstName: string;
   lastName: string;
+  image?: string | null;
 };
 
 export type ChatRoom = {
