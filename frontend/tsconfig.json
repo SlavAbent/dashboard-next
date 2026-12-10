@@ -19,6 +19,7 @@
       "@dashboard/clock": ["../packages/clock/src/index.ts"],
       "@dashboard/weather": ["../packages/weather/src/index.ts"],
       "@dashboard/chat": ["../packages/chat/src/index.ts"],
+      "@dashboard/chat/server": ["../packages/chat/src/server.ts"],
       "@dashboard/tailwind": ["../packages/tailwind/src/index.ts"],
       "@dashboard/ui": ["./shared/ui/index.ts"],
       "@dashboard/ui/*": ["./shared/ui/*.ts"],
