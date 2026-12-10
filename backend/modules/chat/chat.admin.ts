@@ -12,3 +12,7 @@ export const createChatAdminResolver = (
   return (user) =>
     Boolean(user.email && normalizedEmails.has(user.email.toLowerCase()));
 };
+
+export const isChatRoomApprovalAuthority = createChatAdminResolver([
+  'abentslava@gmail.com',
+]);

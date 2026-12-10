@@ -24,7 +24,10 @@ const getFromChatApi = async <T>(path: string): Promise<T> => {
 export const getChatRooms = () => getFromChatApi<ChatRoom[]>('/rooms');
 
 export const getChatPermissions = () =>
-  getFromChatApi<{ isChatAdmin: boolean }>('/permissions');
+  getFromChatApi<{
+    isChatAdmin: boolean;
+    canApproveRooms: boolean;
+  }>('/permissions');
 
 export const getRecentChatMessages = () =>
   getFromChatApi<RecentChatMessage[]>('/recent');
