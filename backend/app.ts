@@ -28,7 +28,7 @@ export const createApp = ({
     createAuthMiddleware(resolveSession)
   );
   app.use('/api/v1/board', boardRouter);
-  app.use('/api/v1/messages', chatRouter);
+  app.use('/api/v1/chat', chatRouter);
   app.use(errorHandler);
 
   return app;

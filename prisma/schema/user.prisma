@@ -7,8 +7,10 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  accounts Account[]
-  sessions Session[]
-  messages Message[]
-  board    Board?
+  accounts            Account[]
+  sessions            Session[]
+  messages            Message[]
+  createdChatRooms    ChatRoom[]       @relation("ChatRoomCreator")
+  chatRoomMemberships ChatRoomMember[]
+  board               Board?
 }
