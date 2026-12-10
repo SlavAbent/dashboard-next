@@ -146,7 +146,12 @@ export const ChatBoard = ({
         )}
 
         {selectedRoom && !selectedRoom.isMember && (
-          <JoinRoomForm room={selectedRoom} onJoined={handleRoomJoined} />
+          <JoinRoomForm
+            room={selectedRoom}
+            onJoined={handleRoomJoined}
+            allowPasswordBypass={selectedRoom.isChatAdmin === true}
+            onRoomDeleted={handleRoomDeleted}
+          />
         )}
 
         {selectedRoom?.isMember && (

@@ -89,4 +89,25 @@ describe('ChatBoard room access', () => {
     expect(screen.getByRole('button', { name: 'Edit' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Delete' })).toBeVisible();
   });
+
+  it('shows password-free entry and room deletion to the chat admin', () => {
+    render(
+      <ChatBoard
+        initialRooms={[
+          {
+            id: 'room-1',
+            name: 'Private',
+            isMember: false,
+            isOwner: false,
+            isChatAdmin: true,
+          },
+        ]}
+      />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Enter without password' })
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Delete room' })).toBeVisible();
+  });
 });

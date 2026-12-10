@@ -226,6 +226,58 @@ test('ChatService accepts a valid room password and persists membership', async 
   assert.deepEqual(addedMember, { roomId: 'room-1', userId: 'user-1' });
 });
 
+test('ChatService lets a chat admin join a room without its password', async () => {
+  let addedMember: { roomId: string; userId: string } | undefined;
+  const service = new ChatService(
+    chatRepository({
+      findRoomPassword: async () => ({ passwordHash: 'unreadable-for-admin' }),
+      addMember: async (roomId, userId) => {
+        addedMember = { roomId, userId };
+      },
+    })
+  );
+
+  await service.joinRoom('admin-1', 'room-1', {}, true);
+
+  assert.deepEqual(addedMember, { roomId: 'room-1', userId: 'admin-1' });
+});
+
+test('ChatService permits chat admins to delete any room', async () => {
+  let deleteArguments: unknown[] = [];
+  const service = new ChatService(
+    chatRepository({
+      deleteRoom: async (...args) => {
+        deleteArguments = args;
+        return true;
+      },
+    })
+  );
+
+  await service.deleteRoom('admin-1', 'room-owned-by-someone-else', true);
+
+  assert.deepEqual(deleteArguments, [
+    'room-owned-by-someone-else',
+    'admin-1',
+    true,
+  ]);
+});
+
+test('ChatService gives the chat admin room access without membership', async () => {
+  let membershipChecks = 0;
+  const service = new ChatService(
+    chatRepository({
+      isMember: async () => {
+        membershipChecks += 1;
+        return false;
+      },
+      findAll: async () => [],
+    })
+  );
+
+  assert.deepEqual(await service.getMessages('admin-1', 'room-1', true), []);
+  assert.equal(membershipChecks, 0);
+});
+
 test('ChatService stores a salted room password hash instead of plaintext', async () => {
   let storedPassword = '';
   const service = new ChatService(

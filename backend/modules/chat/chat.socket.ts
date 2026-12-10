@@ -3,6 +3,10 @@ import type { Server as HttpServer } from 'node:http';
 import { Server } from 'socket.io';
 
 import type { SessionResolver } from '../../shared/auth/session.ts';
+import {
+  type ChatAdminResolver,
+  createChatAdminResolver,
+} from './chat.admin.ts';
 import { type ChatEventBus, createChatEventBus } from './chat.events.ts';
 import { ChatService } from './chat.service.ts';
 
@@ -18,7 +22,8 @@ export const attachChat = (
   resolveSession: SessionResolver,
   allowedOrigins: string[],
   connectionString?: string,
-  eventBus: ChatEventBus = createChatEventBus(connectionString)
+  eventBus: ChatEventBus = createChatEventBus(connectionString),
+  isChatAdmin: ChatAdminResolver = createChatAdminResolver([])
 ) => {
   const chatService = new ChatService();
   const io = new Server(httpServer, {
@@ -85,7 +90,8 @@ export const attachChat = (
         try {
           const roomId = await chatService.ensureMember(
             socket.data.user.id,
-            input?.roomId
+            input?.roomId,
+            isChatAdmin(socket.data.user)
           );
           await socket.join(roomChannel(roomId));
           acknowledge?.({ ok: true });

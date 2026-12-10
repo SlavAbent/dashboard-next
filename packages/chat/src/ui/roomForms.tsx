@@ -3,7 +3,12 @@
 import { Plus } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
-import { ChatApiError, createChatRoom, joinChatRoom } from '../api';
+import {
+  ChatApiError,
+  createChatRoom,
+  deleteChatRoom,
+  joinChatRoom,
+} from '../api';
 import type { ChatRoom } from '../types';
 import { Button, Input, joinClasses } from './primitives';
 
@@ -108,9 +113,13 @@ export const CreateRoomForm = ({
 export const JoinRoomForm = ({
   room,
   onJoined,
+  allowPasswordBypass = false,
+  onRoomDeleted,
 }: {
   room: ChatRoom;
   onJoined: (roomId: string) => void;
+  allowPasswordBypass?: boolean;
+  onRoomDeleted?: (roomId: string) => void;
 }) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -131,6 +140,33 @@ export const JoinRoomForm = ({
           ? 'Incorrect password.'
           : 'Could not join this room.'
       );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handlePasswordBypass = async () => {
+    setError('');
+    setSubmitting(true);
+    try {
+      await joinChatRoom(room.id);
+      onJoined(room.id);
+    } catch {
+      setError('Could not enter this room.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDeleteRoom = async () => {
+    if (!window.confirm(`Delete “${room.name}” and all its messages?`)) return;
+    setError('');
+    setSubmitting(true);
+    try {
+      await deleteChatRoom(room.id);
+      onRoomDeleted?.(room.id);
+    } catch {
+      setError('Could not delete this room.');
     } finally {
       setSubmitting(false);
     }
@@ -167,6 +203,22 @@ export const JoinRoomForm = ({
       <Button type="submit" disabled={submitting}>
         {submitting ? 'Checking…' : 'Enter room'}
       </Button>
+      {allowPasswordBypass && (
+        <>
+          <Button
+            onClick={() => void handlePasswordBypass()}
+            disabled={submitting}
+            className="border border-border bg-transparent">
+            Enter without password
+          </Button>
+          <Button
+            onClick={() => void handleDeleteRoom()}
+            disabled={submitting}
+            className="text-destructive">
+            Delete room
+          </Button>
+        </>
+      )}
     </form>
   );
 };

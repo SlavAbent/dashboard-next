@@ -33,7 +33,12 @@ app.prepare().then(() => {
     ]) => {
       const resolveSession = createSessionResolver(env.appOrigin);
       const chatEvents = createChatEventBus();
-      const api = createApp({ resolveSession, chatEvents });
+      const isChatAdmin = (user) =>
+        Boolean(
+          user.email &&
+          env.chatAdminEmails.includes(user.email.trim().toLowerCase())
+        );
+      const api = createApp({ resolveSession, chatEvents, isChatAdmin });
       const httpServer = createServer((req, res) => {
         const pathname = new URL(req.url ?? '/', env.appOrigin).pathname;
 
@@ -50,7 +55,8 @@ app.prepare().then(() => {
         resolveSession,
         [env.appOrigin],
         undefined,
-        chatEvents
+        chatEvents,
+        isChatAdmin
       );
 
       httpServer.listen(env.port, () => {

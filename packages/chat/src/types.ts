@@ -10,6 +10,7 @@ export type ChatRoom = {
   name: string;
   isMember: boolean;
   isOwner: boolean;
+  isChatAdmin?: boolean;
 };
 
 export type ChatRoomSummary = Pick<ChatRoom, 'id' | 'name'>;

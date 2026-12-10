@@ -1,6 +1,10 @@
 import express, { type Router } from 'express';
 
 import { createBoardRouter } from './modules/board/board.routes.ts';
+import {
+  type ChatAdminResolver,
+  createChatAdminResolver,
+} from './modules/chat/chat.admin.ts';
 import { ChatController } from './modules/chat/chat.controller.ts';
 import type { ChatEventBus } from './modules/chat/chat.events.ts';
 import { createChatRouter } from './modules/chat/chat.routes.ts';
@@ -16,6 +20,7 @@ type AppDependencies = {
   boardRouter?: Router;
   chatRouter?: Router;
   chatEvents?: ChatEventBus;
+  isChatAdmin?: ChatAdminResolver;
 };
 
 export const createApp = ({
@@ -23,12 +28,13 @@ export const createApp = ({
   boardRouter = createBoardRouter(),
   chatRouter,
   chatEvents,
+  isChatAdmin = createChatAdminResolver([]),
 }: AppDependencies) => {
   const app = express();
   const resolvedChatRouter =
     chatRouter ??
     createChatRouter(
-      new ChatController(new ChatService(undefined, chatEvents))
+      new ChatController(new ChatService(undefined, chatEvents), isChatAdmin)
     );
 
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
