@@ -30,6 +30,7 @@ export default async function Chat({ searchParams }: ChatProps) {
         id: session.user.id,
         firstName,
         lastName: lastName.join(' '),
+        image: session.user.image,
       }}
     />
   );

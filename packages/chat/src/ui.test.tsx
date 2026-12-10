@@ -3,7 +3,7 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 
 import { useMessageStore } from './store';
-import { ChatBoard } from './ui';
+import { ChatBoard } from './ui/ChatBoard';
 
 jest.mock('./hooks', () => ({
   useChatRoomEvents: () => undefined,
