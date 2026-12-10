@@ -2,10 +2,39 @@ model Message {
   id        String   @id @default(cuid())
   text      String
   userId    String
+  roomId    String?
   createdAt DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  room ChatRoom? @relation(fields: [roomId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([roomId, createdAt])
+}
+
+model ChatRoom {
+  id           String   @id @default(cuid())
+  name         String
+  passwordHash String
+  createdById  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  creator  User             @relation("ChatRoomCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  members  ChatRoomMember[]
+  messages Message[]
+
   @@index([createdAt])
+}
+
+model ChatRoomMember {
+  roomId   String
+  userId   String
+  joinedAt DateTime @default(now())
+
+  room ChatRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, userId])
+  @@index([userId])
 }

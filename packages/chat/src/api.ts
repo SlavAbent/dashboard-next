@@ -1,14 +1,56 @@
-import type { ChatMessage } from './types';
+import type { ChatMessage, ChatRoom } from './types';
 
-export const getChat = async (): Promise<ChatMessage[]> => {
-  const response = await fetch('/api/v1/messages', {
+type ApiErrorPayload = {
+  error?: { code?: string; message?: string };
+};
+
+export class ChatApiError extends Error {
+  constructor(
+    message: string,
+    public readonly code?: string
+  ) {
+    super(message);
+  }
+}
+
+const request = async <T>(url: string, init?: RequestInit): Promise<T> => {
+  const response = await fetch(url, {
+    ...init,
     cache: 'no-store',
     credentials: 'include',
+    headers: {
+      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+      ...init?.headers,
+    },
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch chat messages: ${response.status}`);
+    const payload = (await response
+      .json()
+      .catch(() => null)) as ApiErrorPayload | null;
+    throw new ChatApiError(
+      payload?.error?.message ?? `Chat request failed: ${response.status}`,
+      payload?.error?.code
+    );
   }
 
-  return response.json();
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
 };
+
+export const getChatMessages = (roomId: string) =>
+  request<ChatMessage[]>(
+    `/api/v1/chat/rooms/${encodeURIComponent(roomId)}/messages`
+  );
+
+export const createChatRoom = (name: string, password: string) =>
+  request<ChatRoom>('/api/v1/chat/rooms', {
+    method: 'POST',
+    body: JSON.stringify({ name, password }),
+  });
+
+export const joinChatRoom = (roomId: string, password: string) =>
+  request<void>(`/api/v1/chat/rooms/${encodeURIComponent(roomId)}/join`, {
+    method: 'POST',
+    body: JSON.stringify({ password }),
+  });

@@ -7,7 +7,9 @@ import { Router } from 'express';
 import { createApp } from '../app.ts';
 import { createBoardRouter } from '../modules/board/board.routes.ts';
 import { BoardService } from '../modules/board/board.service.ts';
+import { boardTemplate } from '../modules/board/board.template.ts';
 import type { BoardSnapshot } from '../modules/board/board.types.ts';
+import { hashRoomPassword } from '../modules/chat/chat.password.ts';
 import { ChatService } from '../modules/chat/chat.service.ts';
 import { createFolderSchema } from '../modules/folder/folder.schemas.ts';
 import { FolderService } from '../modules/folder/folder.service.ts';
@@ -81,6 +83,33 @@ test('BoardService bootstraps a missing board exactly once', async () => {
   assert.equal(bootstrapCalls, 1);
 });
 
+test('New boards do not contain prefilled tasks', () => {
+  assert.deepEqual(boardTemplate.tasks, []);
+});
+
+test('BoardService loads snapshots for the authenticated user only', async () => {
+  const snapshots = new Map<string, BoardSnapshot>([
+    ['user-1', { ...emptyBoard, tasks: [taskSnapshot('task-1')] }],
+    ['user-2', { ...emptyBoard, tasks: [taskSnapshot('task-2')] }],
+  ]);
+  const repository = boardRepository({
+    findSnapshot: async (userId) => snapshots.get(userId) ?? null,
+  });
+  const service = new BoardService(repository);
+
+  const firstUserBoard = await service.getBoard('user-1');
+  const secondUserBoard = await service.getBoard('user-2');
+
+  assert.deepEqual(
+    firstUserBoard.tasks.map((task) => task.id),
+    ['task-1']
+  );
+  assert.deepEqual(
+    secondUserBoard.tasks.map((task) => task.id),
+    ['task-2']
+  );
+});
+
 test('FolderService hides missing and foreign resources behind NOT_FOUND', async () => {
   const service = new FolderService({
     create: async () => null,
@@ -147,23 +176,72 @@ test('TaskService rejects duplicate task names without creating a task', async (
 
 test('ChatService trims and validates message text before persistence', async () => {
   let persistedText = '';
-  const service = new ChatService({
-    findAll: async () => [],
-    create: async (userId, text) => {
-      persistedText = text;
-      return {
-        id: 'message-1',
-        userId,
-        text,
-        createdAt: new Date(0).toISOString(),
-        author: { id: userId, firstName: 'Test', lastName: 'User' },
-      };
-    },
-  });
+  let persistedRoomId = '';
+  const service = new ChatService(
+    chatRepository({
+      create: async (userId, roomId, text) => {
+        persistedRoomId = roomId;
+        persistedText = text;
+        return {
+          id: 'message-1',
+          roomId,
+          userId,
+          text,
+          createdAt: new Date(0).toISOString(),
+          author: { id: userId, firstName: 'Test', lastName: 'User' },
+        };
+      },
+    })
+  );
 
-  await service.createMessage('user-1', { text: '  hello  ' });
+  await service.createMessage('user-1', {
+    roomId: 'room-1',
+    text: '  hello  ',
+  });
+  assert.equal(persistedRoomId, 'room-1');
   assert.equal(persistedText, 'hello');
-  assert.throws(() => service.createMessage('user-1', { text: '   ' }));
+  await assert.rejects(() =>
+    service.createMessage('user-1', { roomId: 'room-1', text: '   ' })
+  );
+});
+
+test('ChatService accepts a valid room password and persists membership', async () => {
+  const passwordHash = await hashRoomPassword('password-123');
+  let addedMember: { roomId: string; userId: string } | undefined;
+  const service = new ChatService(
+    chatRepository({
+      findRoomPassword: async () => ({ passwordHash }),
+      addMember: async (roomId, userId) => {
+        addedMember = { roomId, userId };
+      },
+    })
+  );
+
+  await service.joinRoom('user-1', 'room-1', { password: 'password-123' });
+
+  assert.deepEqual(addedMember, { roomId: 'room-1', userId: 'user-1' });
+});
+
+test('ChatService rejects an invalid room password', async () => {
+  const passwordHash = await hashRoomPassword('password-123');
+  let addMemberCalls = 0;
+  const service = new ChatService(
+    chatRepository({
+      findRoomPassword: async () => ({ passwordHash }),
+      addMember: async () => {
+        addMemberCalls += 1;
+      },
+    })
+  );
+
+  await assert.rejects(
+    () => service.joinRoom('user-1', 'room-1', { password: 'incorrect' }),
+    (error: unknown) =>
+      error instanceof Error &&
+      'code' in error &&
+      error.code === 'INVALID_ROOM_PASSWORD'
+  );
+  assert.equal(addMemberCalls, 0);
 });
 
 test('Express API authenticates protected routes and leaves health public', async () => {
@@ -243,5 +321,44 @@ const boardRepository = (
 ): NonNullable<ConstructorParameters<typeof BoardService>[0]> => ({
   findSnapshot: async () => emptyBoard,
   createDefaultBoard: async () => undefined,
+  ...overrides,
+});
+
+const taskSnapshot = (id: string): BoardSnapshot['tasks'][number] => ({
+  id,
+  text: id,
+  tags: [],
+  completed: false,
+  taskFolderId: `folder-${id}`,
+  order: 1,
+  startDate: null,
+  endDate: null,
+  priority: 'none',
+  createdAt: new Date(0).toISOString(),
+  updatedAt: new Date(0).toISOString(),
+});
+
+const chatRepository = (
+  overrides: Partial<ConstructorParameters<typeof ChatService>[0]> = {}
+): NonNullable<ConstructorParameters<typeof ChatService>[0]> => ({
+  findRooms: async () => [],
+  createRoom: async (_userId, name) => ({
+    id: 'room-1',
+    name,
+    isMember: true,
+  }),
+  findRoomPassword: async () => null,
+  addMember: async () => undefined,
+  isMember: async () => true,
+  findAll: async () => [],
+  findRecentForUser: async () => [],
+  create: async (userId, roomId, text) => ({
+    id: 'message-1',
+    roomId,
+    userId,
+    text,
+    createdAt: new Date(0).toISOString(),
+    author: { id: userId, firstName: 'Test', lastName: 'User' },
+  }),
   ...overrides,
 });
