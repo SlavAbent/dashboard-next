@@ -1,17 +1,28 @@
 import type { Request, Response } from 'express';
 
 import type { AuthenticatedRequest } from '../../shared/auth/session.ts';
+import {
+  type ChatAdminResolver,
+  createChatAdminResolver,
+} from './chat.admin.ts';
 import { ChatService } from './chat.service.ts';
 
 export class ChatController {
   private readonly service: ChatService;
+  private readonly isChatAdmin: ChatAdminResolver;
 
-  constructor(service = new ChatService()) {
+  constructor(
+    service = new ChatService(),
+    isChatAdmin: ChatAdminResolver = createChatAdminResolver([])
+  ) {
     this.service = service;
+    this.isChatAdmin = isChatAdmin;
   }
 
   getRooms = async (req: Request, res: Response) => {
-    res.json(await this.service.getRooms(userId(req)));
+    res.json(
+      await this.service.getRooms(userId(req), this.isChatAdmin(user(req)))
+    );
   };
 
   createRoom = async (req: Request, res: Response) => {
@@ -19,7 +30,12 @@ export class ChatController {
   };
 
   joinRoom = async (req: Request, res: Response) => {
-    await this.service.joinRoom(userId(req), req.params.roomId, req.body);
+    await this.service.joinRoom(
+      userId(req),
+      req.params.roomId,
+      req.body,
+      this.isChatAdmin(user(req))
+    );
     res.sendStatus(204);
   };
 
@@ -35,12 +51,22 @@ export class ChatController {
   };
 
   deleteRoom = async (req: Request, res: Response) => {
-    await this.service.deleteRoom(userId(req), req.params.roomId);
+    await this.service.deleteRoom(
+      userId(req),
+      req.params.roomId,
+      this.isChatAdmin(user(req))
+    );
     res.sendStatus(204);
   };
 
   getMessages = async (req: Request, res: Response) => {
-    res.json(await this.service.getMessages(userId(req), req.params.roomId));
+    res.json(
+      await this.service.getMessages(
+        userId(req),
+        req.params.roomId,
+        this.isChatAdmin(user(req))
+      )
+    );
   };
 
   getRecentMessages = async (req: Request, res: Response) => {
@@ -69,3 +95,4 @@ export class ChatController {
 }
 
 const userId = (req: Request) => (req as AuthenticatedRequest).user.id;
+const user = (req: Request) => (req as AuthenticatedRequest).user;

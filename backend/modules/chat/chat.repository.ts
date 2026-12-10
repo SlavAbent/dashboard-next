@@ -98,9 +98,13 @@ export class ChatRepository {
     return result.count > 0 ? { id: roomId, name } : null;
   }
 
-  async deleteRoom(roomId: string, userId: string): Promise<boolean> {
+  async deleteRoom(
+    roomId: string,
+    userId: string,
+    isChatAdmin = false
+  ): Promise<boolean> {
     const result = await prisma.chatRoom.deleteMany({
-      where: { id: roomId, createdById: userId },
+      where: { id: roomId, ...(isChatAdmin ? {} : { createdById: userId }) },
     });
     return result.count > 0;
   }

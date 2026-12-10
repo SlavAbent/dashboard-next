@@ -137,7 +137,7 @@ export const RoomMessages = ({
         </div>
         {!renaming && (
           <div className="flex gap-2">
-            {room.isOwner ? (
+            {room.isOwner || room.isChatAdmin ? (
               <>
                 <Button
                   onClick={() => {

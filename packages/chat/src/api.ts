@@ -49,10 +49,10 @@ export const createChatRoom = (name: string, password: string) =>
     body: JSON.stringify({ name, password }),
   });
 
-export const joinChatRoom = (roomId: string, password: string) =>
+export const joinChatRoom = (roomId: string, password?: string) =>
   request<void>(`/api/v1/chat/rooms/${encodeURIComponent(roomId)}/join`, {
     method: 'POST',
-    body: JSON.stringify({ password }),
+    body: JSON.stringify(password ? { password } : {}),
   });
 
 export const leaveChatRoom = (roomId: string) =>

@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 
 import { createApp } from './app.ts';
+import { env } from './env.ts';
 import { createChatEventBus } from './modules/chat/chat.events.ts';
 import { attachChat } from './modules/chat/chat.socket.ts';
 import { createSessionResolver } from './shared/auth/session.ts';
@@ -21,15 +22,22 @@ const allowedOrigins = [
 if (process.env.APP_ORIGIN) allowedOrigins.push(process.env.APP_ORIGIN);
 
 const resolveSession = createSessionResolver(authOrigin);
+const isChatAdmin = (user: { email?: string | null }) =>
+  Boolean(
+    user.email && env.chatAdminEmails.includes(user.email.trim().toLowerCase())
+  );
 const connectionString = process.env.DATABASE_URL_UNPOOLED;
 const chatEvents = createChatEventBus(connectionString);
-const server = createServer(createApp({ resolveSession, chatEvents }));
+const server = createServer(
+  createApp({ resolveSession, chatEvents, isChatAdmin })
+);
 attachChat(
   server,
   resolveSession,
   allowedOrigins,
   connectionString,
-  chatEvents
+  chatEvents,
+  isChatAdmin
 );
 
 export default server;

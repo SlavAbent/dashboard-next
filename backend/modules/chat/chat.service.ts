@@ -45,8 +45,9 @@ export class ChatService {
     this.events = events;
   }
 
-  getRooms(userId: string) {
-    return this.repository.findRooms(userId);
+  async getRooms(userId: string, isChatAdmin = false) {
+    const rooms = await this.repository.findRooms(userId);
+    return rooms.map((room) => ({ ...room, isChatAdmin }));
   }
 
   async createRoom(userId: string, input: unknown) {
@@ -55,14 +56,25 @@ export class ChatService {
     return this.repository.createRoom(userId, name, passwordHash);
   }
 
-  async joinRoom(userId: string, roomIdInput: unknown, input: unknown) {
+  async joinRoom(
+    userId: string,
+    roomIdInput: unknown,
+    input: unknown,
+    isChatAdmin = false
+  ) {
     const roomId = roomIdSchema.parse(roomIdInput);
-    const { password } = joinRoomSchema.parse(input);
     const room = await this.repository.findRoomPassword(roomId);
     if (!room) throw notFound('Chat room');
 
-    if (!(await verifyRoomPassword(password, room.passwordHash))) {
-      throw new AppError(403, 'INVALID_ROOM_PASSWORD', 'Invalid room password');
+    if (!isChatAdmin) {
+      const { password } = joinRoomSchema.parse(input);
+      if (!(await verifyRoomPassword(password, room.passwordHash))) {
+        throw new AppError(
+          403,
+          'INVALID_ROOM_PASSWORD',
+          'Invalid room password'
+        );
+      }
     }
 
     await this.repository.addMember(roomId, userId);
@@ -89,24 +101,28 @@ export class ChatService {
     return room;
   }
 
-  async deleteRoom(userId: string, roomIdInput: unknown) {
+  async deleteRoom(userId: string, roomIdInput: unknown, isChatAdmin = false) {
     const roomId = roomIdSchema.parse(roomIdInput);
-    if (!(await this.repository.deleteRoom(roomId, userId))) {
+    if (!(await this.repository.deleteRoom(roomId, userId, isChatAdmin))) {
       throw notFound('Chat room');
     }
     await this.events?.publish({ type: 'room-deleted', roomId });
   }
 
-  async ensureMember(userId: string, roomIdInput: unknown) {
+  async ensureMember(
+    userId: string,
+    roomIdInput: unknown,
+    isChatAdmin = false
+  ) {
     const roomId = roomIdSchema.parse(roomIdInput);
-    if (!(await this.repository.isMember(roomId, userId))) {
+    if (!isChatAdmin && !(await this.repository.isMember(roomId, userId))) {
       throw new AppError(403, 'ROOM_ACCESS_DENIED', 'Room access denied');
     }
     return roomId;
   }
 
-  async getMessages(userId: string, roomIdInput: unknown) {
-    const roomId = await this.ensureMember(userId, roomIdInput);
+  async getMessages(userId: string, roomIdInput: unknown, isChatAdmin = false) {
+    const roomId = await this.ensureMember(userId, roomIdInput, isChatAdmin);
     return this.repository.findAll(roomId);
   }
 
