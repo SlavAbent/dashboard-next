@@ -64,7 +64,9 @@ export const AddWidgetsButton = () => {
           <DrawerCloseButton />
         </DrawerHeader>
 
-        <div className="h-0 min-h-0 flex-1 touch-pan-y overflow-x-hidden overflow-y-scroll overscroll-y-contain p-6 [-webkit-overflow-scrolling:touch]">
+        <div
+          data-base-ui-swipe-ignore
+          className="h-0 min-h-0 flex-1 touch-pan-y overflow-x-hidden overflow-y-scroll overscroll-y-contain p-6 [-webkit-overflow-scrolling:touch]">
           <div className="flex flex-col gap-6">
             {dashboardWidgetSections.map((section) => {
               const sectionWidgets = dashboardWidgetCatalog.filter(
