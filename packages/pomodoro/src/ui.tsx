@@ -36,7 +36,7 @@ export function PomodoroPanel({ compact = false }: PomodoroPanelProps = {}) {
           leading-none
           font-bold
           text-foreground
-          ${compact ? 'text-[length:clamp(1.75rem,8vw,2.5rem)]' : 'text-[length:clamp(2rem,10vw,3rem)]'}
+          ${compact ? 'text-[clamp(1.75rem,8vw,2.5rem)]' : 'text-[clamp(2rem,10vw,3rem)]'}
         `}>
         {format(remaining)}
       </div>

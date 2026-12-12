@@ -20,7 +20,9 @@ type MonthCalendarGridProps = {
   onMoveTaskToFolder: (taskId: string, folderId: string) => void;
   onToggleTask: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
-  onQuickCreateTask: (date: string, text: string) => void;
+  onQuickCreateTask?: (date: string, text: string) => void;
+  selectedDate?: Date;
+  onSelectDate?: (date: Date) => void;
 };
 
 export const MonthCalendarGrid = ({
@@ -35,7 +37,8 @@ export const MonthCalendarGrid = ({
   onMoveTaskToFolder,
   onToggleTask,
   onDeleteTask,
-  onQuickCreateTask,
+  selectedDate = currentMonth,
+  onSelectDate = () => {},
 }: MonthCalendarGridProps) => {
   const periodStart = startOfWeek(startOfMonth(currentMonth), {
     weekStartsOn: 1,
@@ -99,7 +102,10 @@ export const MonthCalendarGrid = ({
             onMoveTaskToFolder={onMoveTaskToFolder}
             onToggleTask={onToggleTask}
             onDeleteTask={onDeleteTask}
-            onQuickCreateTask={onQuickCreateTask}
+            selected={
+              format(date, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd')
+            }
+            onSelectDate={onSelectDate}
           />
         );
       })}

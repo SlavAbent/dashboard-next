@@ -10,9 +10,9 @@ import {
   DrawerHeader,
   DrawerTitle,
   PlusIcon,
-  TypographyP,
   TypographySmall,
 } from '@dashboard/ui';
+import { CheckIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import { useDashboardLayoutStore } from '../model/dashboardLayout.store';
@@ -21,15 +21,17 @@ import {
   dashboardWidgetSections,
   type DashboardWidgetSize,
 } from '../model/dashboardWidgetCatalog';
+import { WidgetPreview } from './widgetPreview';
 
 const previewSizeClasses: Record<DashboardWidgetSize, string> = {
-  icon: 'aspect-square w-16',
+  icon: 'aspect-square w-20',
+  half: 'aspect-square w-20',
   small: 'aspect-[4/3] w-24',
-  medium: 'aspect-[3/2] w-full',
+  medium: 'aspect-[4/3] w-full',
   large: 'aspect-square w-full',
   wide: 'aspect-[2/1] w-full',
   tall: 'aspect-[3/4] w-28',
-  extraLarge: 'aspect-[4/3] w-full',
+  extraLarge: 'aspect-[5/4] w-full',
 };
 
 export const AddWidgetsButton = () => {
@@ -79,16 +81,26 @@ export const AddWidgetsButton = () => {
                     className="text-sm font-semibold">
                     {section.label}
                   </h3>
+                  {sectionWidgets.length > 0 && (
+                    <TypographySmall
+                      text={sectionWidgets
+                        .map((widget) =>
+                          sectionWidgets.length > 1
+                            ? `${widget.label}: ${widget.description}`
+                            : widget.description
+                        )
+                        .join(' · ')}
+                      className="-mt-2 font-normal text-muted-foreground"
+                    />
+                  )}
 
                   {sectionWidgets.length > 0 ? (
-                    <div className="grid grid-cols-2 items-start gap-4">
+                    <div className="grid grid-cols-1 items-start gap-5 min-[480px]:grid-cols-2 min-[480px]:gap-4">
                       {sectionWidgets.map((widget) => {
                         const isAdded = !hiddenIdSet.has(widget.id);
 
                         return (
-                          <div
-                            key={widget.id}
-                            className="flex min-w-0 flex-col gap-2 rounded-2xl border bg-muted/25 p-3">
+                          <div key={widget.id} className="min-w-0">
                             <div
                               className={tw`
                                 ${previewSizeClasses[widget.size]}
@@ -98,29 +110,32 @@ export const AddWidgetsButton = () => {
                                 overflow-hidden
                                 rounded-2xl
                                 border
-                                bg-muted/70
+                                bg-card
                                 shadow-sm
                               `}>
-                              <div className="absolute inset-3 rounded-xl border border-dashed border-foreground/15" />
-                            </div>
-                            <div className="flex min-w-0 items-center justify-between gap-2">
-                              <div className="min-w-0">
-                                <TypographyP
-                                  text={widget.label}
-                                  className="truncate text-sm leading-5!"
-                                />
-                                <TypographySmall
-                                  text={widget.description}
-                                  className="block truncate text-xs! font-normal text-muted-foreground"
-                                />
-                              </div>
+                              <WidgetPreview widgetId={widget.id} />
                               <Button
                                 type="button"
-                                size="sm"
+                                size="icon"
                                 variant={isAdded ? 'secondary' : 'default'}
                                 disabled={isAdded}
+                                aria-label={
+                                  isAdded
+                                    ? `${widget.label} already added`
+                                    : `Add ${widget.label}`
+                                }
+                                className="absolute top-2 right-2 z-10 size-7! rounded-full shadow-sm"
+                                title={
+                                  isAdded
+                                    ? `${widget.label} already added`
+                                    : `Add ${widget.label}`
+                                }
                                 onClick={() => addWidget(widget.id)}>
-                                {isAdded ? 'Added' : 'Add'}
+                                {isAdded ? (
+                                  <CheckIcon aria-hidden="true" />
+                                ) : (
+                                  <PlusIcon aria-hidden="true" />
+                                )}
                               </Button>
                             </div>
                           </div>

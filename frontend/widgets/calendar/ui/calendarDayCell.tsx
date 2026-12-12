@@ -7,8 +7,6 @@ import { useCalendarStore } from '@/entities/calendar';
 import type { TaskFolder } from '@/entities/folder';
 import type { Task } from '@/entities/task';
 import { CalendarFolderItem } from '@/widgets/calendar/ui/calendarFolderItem';
-import { CalendarItemTypeToggle } from '@/widgets/calendar/ui/calendarItemTypeToggle';
-import { CalendarQuickCreate } from '@/widgets/calendar/ui/calendarQuickCreate';
 import { CalendarTaskItem } from '@/widgets/calendar/ui/calendarTaskItem';
 
 type CalendarDayCellProps = {
@@ -23,7 +21,9 @@ type CalendarDayCellProps = {
   onMoveTaskToFolder: (taskId: string, folderId: string) => void;
   onToggleTask: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
-  onQuickCreateTask: (date: string, text: string) => void;
+  onQuickCreateTask?: (date: string, text: string) => void;
+  selected?: boolean;
+  onSelectDate?: (date: Date) => void;
 };
 
 export const CalendarDayCell = ({
@@ -38,16 +38,14 @@ export const CalendarDayCell = ({
   onMoveTaskToFolder,
   onToggleTask,
   onDeleteTask,
-  onQuickCreateTask,
+  selected = false,
+  onSelectDate = () => {},
 }: CalendarDayCellProps) => {
   const dateKey = format(date, 'yyyy-MM-dd');
   const defaultVisibleItems = useCalendarStore(
     (state) => state.defaultVisibleItems
   );
-  const visibleItems = useCalendarStore(
-    (state) => state.visibleItemsByDate[dateKey] ?? defaultVisibleItems
-  );
-  const showItemsForDate = useCalendarStore((state) => state.showItemsForDate);
+  const visibleItems = defaultVisibleItems;
   const isExpanded = useCalendarStore(
     (state) => state.expandedDates[dateKey] ?? false
   );
@@ -89,8 +87,10 @@ export const CalendarDayCell = ({
           p-2
           transition-colors
           last:border-r-0
+          focus-within:z-10
         `,
-        !isSameMonth(date, currentMonth) && 'opacity-45'
+        !isSameMonth(date, currentMonth) && 'opacity-45',
+        selected && 'bg-primary/5 ring-2 ring-primary/60 ring-inset'
       )}>
       <button
         type="button"
@@ -108,9 +108,14 @@ export const CalendarDayCell = ({
       />
 
       <div className="pointer-events-none relative z-10 mb-2 flex shrink-0 items-center gap-2">
-        <span
+        <button
+          type="button"
+          aria-label={`Select ${format(date, 'EEEE, MMMM d, yyyy')}`}
+          aria-pressed={selected}
+          onClick={() => onSelectDate(date)}
           className={cn(
             tw`
+              pointer-events-auto
               flex
               size-7
               shrink-0
@@ -123,18 +128,7 @@ export const CalendarDayCell = ({
             isSameDay(date, new Date()) && 'bg-primary text-primary-foreground'
           )}>
           {format(date, 'd')}
-        </span>
-        <CalendarQuickCreate
-          dateKey={dateKey}
-          onCreate={(text) => onQuickCreateTask(dateKey, text)}
-        />
-        <CalendarItemTypeToggle
-          dateKey={dateKey}
-          activeItems={visibleItems}
-          folderCount={folders.length}
-          taskCount={tasks.length}
-          onChange={(items) => showItemsForDate(dateKey, items)}
-        />
+        </button>
       </div>
 
       {visibleItems === 'tasks' && tasks.length > 0 && (

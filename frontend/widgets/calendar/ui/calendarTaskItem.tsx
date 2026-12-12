@@ -6,7 +6,7 @@ import {
   DropdownMenuTrigger,
 } from '@dashboard/ui';
 import { cn } from '@lib/cn';
-import { EllipsisVerticalIcon } from 'lucide-react';
+import { CheckIcon, CircleIcon, EllipsisVerticalIcon } from 'lucide-react';
 import type { DragEvent } from 'react';
 
 import type { Task } from '@/entities/task';
@@ -19,6 +19,7 @@ type CalendarTaskItemProps = {
   onEdit: (taskId: string) => void;
   onToggle: (taskId: string) => void;
   onDelete: (taskId: string) => void;
+  draggable?: boolean;
 };
 
 export const CalendarTaskItem = ({
@@ -26,6 +27,7 @@ export const CalendarTaskItem = ({
   onEdit,
   onToggle,
   onDelete,
+  draggable = true,
 }: CalendarTaskItemProps) => {
   const hasHighlightedBorder =
     task.priority === 'high' || task.priority === 'critical';
@@ -37,9 +39,9 @@ export const CalendarTaskItem = ({
 
   return (
     <div
-      draggable
+      draggable={draggable}
       onDragStart={handleDragStart}
-      title="Drag to another day or folder"
+      title={draggable ? 'Drag to another day or folder' : undefined}
       data-task-id={task.id}
       data-overdue={isTaskOverdue(task) || undefined}
       className={cn(
@@ -70,6 +72,20 @@ export const CalendarTaskItem = ({
           completed={task.completed}
         />
       </button>
+      <button
+        type="button"
+        aria-label={
+          task.completed ? `Reopen ${task.text}` : `Complete ${task.text}`
+        }
+        aria-pressed={task.completed}
+        onClick={() => onToggle(task.id)}
+        className="m-1 flex w-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-background/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+        {task.completed ? (
+          <CheckIcon className="size-4" aria-hidden="true" />
+        ) : (
+          <CircleIcon className="size-4" aria-hidden="true" />
+        )}
+      </button>
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={`Actions for ${task.text}`}
@@ -86,11 +102,8 @@ export const CalendarTaskItem = ({
           <EllipsisVerticalIcon className="size-3.5" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-36">
-          <DropdownMenuItem onClick={() => onToggle(task.id)}>
-            {task.completed ? 'Mark open' : 'Complete'}
-          </DropdownMenuItem>
           <DropdownMenuItem onClick={() => onEdit(task.id)}>
-            Edit / move
+            Move / schedule
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"

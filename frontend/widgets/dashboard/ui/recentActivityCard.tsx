@@ -10,7 +10,11 @@ import { DashboardCard } from './dashboardCard';
 
 const RECENT_TASKS_LIMIT = 4;
 
-export const RecentActivityCard = async () => {
+export const RecentActivityCard = async ({
+  compact = false,
+}: {
+  compact?: boolean;
+}) => {
   const { tasks } = await getBoard();
 
   const recentTasks = [...tasks]
@@ -19,7 +23,7 @@ export const RecentActivityCard = async () => {
         new Date(b.updatedAt ?? b.createdAt).getTime() -
         new Date(a.updatedAt ?? a.createdAt).getTime()
     )
-    .slice(0, RECENT_TASKS_LIMIT);
+    .slice(0, compact ? 2 : RECENT_TASKS_LIMIT);
   const hiddenTasksCount = Math.max(0, tasks.length - recentTasks.length);
 
   return (
@@ -36,16 +40,18 @@ export const RecentActivityCard = async () => {
                   interactive-hover
                   flex
                   min-w-0
-                  items-center
-                  justify-between
-                  gap-2
+                  ${compact ? 'flex-col items-start justify-center gap-0' : 'items-center justify-between gap-2'}
                   rounded-sm
-                  px-2
+                  ${compact ? 'px-1' : 'px-2'}
                   py-1
                 `}>
                 <TypographyP
                   text={task.text}
-                  className="min-w-0 truncate text-sm leading-5!"
+                  className={
+                    compact
+                      ? 'min-w-0 truncate text-xs leading-4!'
+                      : 'min-w-0 truncate text-sm leading-5!'
+                  }
                 />
                 <TypographySmall
                   text={`${isEdited ? 'Edited' : 'Added'} ${formatRelativeTime(task.updatedAt ?? task.createdAt)}`}
@@ -53,7 +59,7 @@ export const RecentActivityCard = async () => {
                     max-w-28
                     shrink-0
                     truncate
-                    text-xs!
+                    ${compact ? 'max-w-full text-[9px]!' : 'text-xs!'}
                     font-normal
                     text-muted-foreground
                     sm:max-w-none

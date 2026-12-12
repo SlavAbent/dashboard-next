@@ -115,6 +115,92 @@ export const DigitalClock = ({ className }: ClockProps) => {
   );
 };
 
+type AnalogClockProps = ClockProps & { size?: number | `${number}%` };
+
+export const AnalogClock = ({ className, size = 56 }: AnalogClockProps) => {
+  const { hours, minutes, seconds } = useClock();
+  const isLoading = useClockStore((state) => state.loading);
+  const hourAngle = ((Number(hours) % 12) + Number(minutes) / 60) * 30;
+  const minuteAngle = Number(minutes) * 6 + Number(seconds) / 10;
+  const secondAngle = Number(seconds) * 6;
+
+  if (isLoading) {
+    return (
+      <div
+        aria-hidden="true"
+        className={joinClasses(
+          'max-w-full rounded-full bg-muted/60',
+          className
+        )}
+        style={{ width: size, height: size }}
+      />
+    );
+  }
+
+  return (
+    <svg
+      role="img"
+      aria-label={`Current time ${hours}:${minutes}`}
+      viewBox="0 0 100 100"
+      className={joinClasses('max-w-full text-foreground', className)}
+      style={{ width: size, height: size }}>
+      <circle
+        cx="50"
+        cy="50"
+        r="46"
+        fill="var(--card)"
+        stroke="currentColor"
+        strokeOpacity="0.24"
+        strokeWidth="2"
+      />
+      {Array.from({ length: 12 }, (_, index) => (
+        <line
+          key={index}
+          x1="50"
+          y1={index % 3 === 0 ? '8' : '10'}
+          x2="50"
+          y2={index % 3 === 0 ? '16' : '14'}
+          stroke="currentColor"
+          strokeOpacity={index % 3 === 0 ? '0.85' : '0.45'}
+          strokeWidth={index % 3 === 0 ? '2' : '1.5'}
+          transform={`rotate(${index * 30} 50 50)`}
+        />
+      ))}
+      <line
+        x1="50"
+        y1="50"
+        x2="50"
+        y2="32"
+        stroke="currentColor"
+        strokeWidth="4"
+        strokeLinecap="round"
+        transform={`rotate(${hourAngle} 50 50)`}
+      />
+      <line
+        x1="50"
+        y1="50"
+        x2="50"
+        y2="20"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        transform={`rotate(${minuteAngle} 50 50)`}
+      />
+      <line
+        x1="50"
+        y1="54"
+        x2="50"
+        y2="15"
+        stroke="var(--primary)"
+        strokeWidth="1"
+        strokeLinecap="round"
+        transform={`rotate(${secondAngle} 50 50)`}
+      />
+      <circle cx="50" cy="50" r="3" fill="currentColor" />
+    </svg>
+  );
+};
+
 const FlipGroup = ({ value }: { value: string }) => (
   <div className="flex gap-1">
     {value.split('').map((digit, index) => (

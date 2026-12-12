@@ -1,6 +1,12 @@
 import { tw } from '@dashboard/tailwind';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@dashboard/ui';
 import { cn } from '@lib/cn';
-import { PlusIcon } from 'lucide-react';
+import { EllipsisVerticalIcon } from 'lucide-react';
 import type { DragEvent } from 'react';
 
 import type { TaskFolder } from '@/entities/folder';
@@ -50,7 +56,8 @@ export const CalendarFolderItem = ({
       )}>
       <button
         type="button"
-        onClick={() => onEdit(folder.id, folder.columnId)}
+        aria-label={`Add task to ${folder.title}`}
+        onClick={() => onCreateTask(folder.id)}
         className="flex min-w-0 flex-1 flex-col items-stretch px-2 py-1.5 text-left">
         <CalendarItemContent
           title={folder.title}
@@ -59,26 +66,18 @@ export const CalendarFolderItem = ({
           priority={folder.priority}
         />
       </button>
-      <button
-        type="button"
-        aria-label={`Add task to ${folder.title}`}
-        onClick={() => onCreateTask(folder.id)}
-        className={tw`
-          m-1
-          flex
-          w-7
-          shrink-0
-          items-center
-          justify-center
-          rounded-sm
-          transition-colors
-          hover:bg-background/40
-          focus-visible:ring-2
-          focus-visible:ring-ring
-          focus-visible:outline-none
-        `}>
-        <PlusIcon className="size-3.5" />
-      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={`Actions for ${folder.title}`}
+          className="m-1 flex w-7 shrink-0 items-center justify-center rounded-sm hover:bg-background/40 focus-visible:ring-2 focus-visible:ring-ring">
+          <EllipsisVerticalIcon className="size-3.5" aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-36">
+          <DropdownMenuItem onClick={() => onEdit(folder.id, folder.columnId)}>
+            Edit folder
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 };
