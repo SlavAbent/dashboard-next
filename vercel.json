@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    { "path": "/api/v1/cron/cleanup-projects", "schedule": "0 3 * * *" }
+  ],
   "services": {
     "frontend": {
       "root": "frontend",

@@ -1,0 +1,78 @@
+model Project {
+  id         String    @id @default(cuid())
+  ownerId    String
+  name       String
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  owner   User            @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members ProjectMember[]
+  board   Board?
+  messages ProjectMessage[]
+  chatGroups ProjectChatGroup[]
+
+  @@index([ownerId, archivedAt])
+}
+
+model ProjectMessage {
+  id        String   @id @default(cuid())
+  projectId String
+  groupId   String?
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  group   ProjectChatGroup? @relation(fields: [groupId, projectId], references: [id, projectId], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+  @@index([groupId, createdAt])
+}
+
+model ProjectChatGroup {
+  id        String   @id @default(cuid())
+  projectId String
+  createdById String
+  name      String
+  createdAt DateTime @default(now())
+
+  project  Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  messages ProjectMessage[]
+  creator  User @relation("ProjectGroupCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  members  ProjectChatGroupMember[]
+
+  @@unique([id, projectId])
+  @@index([projectId, createdAt])
+}
+
+model ProjectChatGroupMember {
+  groupId String
+  userId String
+  joinedAt DateTime @default(now())
+
+  group ProjectChatGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+}
+
+enum ProjectMemberStatus {
+  PENDING
+  ACCEPTED
+}
+
+model ProjectMember {
+  projectId String
+  userId    String
+  status    ProjectMemberStatus @default(PENDING)
+  createdAt DateTime            @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId, status])
+}

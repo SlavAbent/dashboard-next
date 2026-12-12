@@ -1,5 +1,6 @@
 import express, { type Router } from 'express';
 
+import { prisma } from '../lib/prisma.ts';
 import { createBoardRouter } from './modules/board/board.routes.ts';
 import {
   type ChatAdminResolver,
@@ -9,6 +10,7 @@ import { ChatController } from './modules/chat/chat.controller.ts';
 import type { ChatEventBus } from './modules/chat/chat.events.ts';
 import { createChatRouter } from './modules/chat/chat.routes.ts';
 import { ChatService } from './modules/chat/chat.service.ts';
+import { createProjectRouter } from './modules/project/project.routes.ts';
 import {
   createAuthMiddleware,
   type SessionResolver,
@@ -38,6 +40,18 @@ export const createApp = ({
     );
 
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+  app.get('/api/v1/cron/cleanup-projects', async (req, res) => {
+    const secret = process.env.CRON_SECRET;
+    if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+      res.sendStatus(401);
+      return;
+    }
+    const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const result = await prisma.project.deleteMany({
+      where: { archivedAt: { lte: cutoff } },
+    });
+    res.json({ deleted: result.count });
+  });
   app.use(
     '/api/v1',
     express.json({ limit: '32kb' }),
@@ -45,6 +59,7 @@ export const createApp = ({
   );
   app.use('/api/v1/board', boardRouter);
   app.use('/api/v1/chat', resolvedChatRouter);
+  app.use('/api/v1/projects', createProjectRouter());
   app.use(errorHandler);
 
   return app;

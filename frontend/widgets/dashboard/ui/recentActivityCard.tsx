@@ -2,6 +2,7 @@ import { tw } from '@dashboard/tailwind';
 import { TypographyP } from '@dashboard/ui';
 import { TypographySmall } from '@dashboard/ui';
 import { formatRelativeTime } from '@lib/formatRelativeTime';
+import { cookies } from 'next/headers';
 import Link from 'next/link';
 
 import { getBoard } from '@/entities/board/api/getBoard';
@@ -16,6 +17,7 @@ export const RecentActivityCard = async ({
   compact?: boolean;
 }) => {
   const { tasks } = await getBoard();
+  const projectId = (await cookies()).get('dashboard_project')?.value;
 
   const recentTasks = [...tasks]
     .sort(
@@ -35,7 +37,7 @@ export const RecentActivityCard = async ({
           return (
             <li key={task.id}>
               <Link
-                href={`/tasks?taskId=${task.id}`}
+                href={`/projects/${encodeURIComponent(projectId ?? '')}/tasks?taskId=${encodeURIComponent(task.id)}`}
                 className={tw`
                   interactive-hover
                   flex

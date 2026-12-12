@@ -9,7 +9,18 @@ const requestResponse = async (
   input: RequestInfo | URL,
   { errorMessage, mapError, ...init }: RequestOptions
 ) => {
-  const response = await fetch(input, init);
+  const pathname =
+    typeof window === 'undefined' ? '' : window.location.pathname;
+  const match = pathname.match(
+    /^\/projects\/([^/]+)\/(?:tasks|calendar)(?:\/|$)/
+  );
+  const scopedInput =
+    typeof input === 'string' &&
+    match &&
+    (input === '/api/v1/board' || input.startsWith('/api/v1/board/'))
+      ? input.replace('/api/v1/board', `/api/v1/projects/${match[1]}/board`)
+      : input;
+  const response = await fetch(scopedInput, init);
 
   if (!response.ok) {
     throw mapError ? await mapError(response) : new Error(errorMessage);
