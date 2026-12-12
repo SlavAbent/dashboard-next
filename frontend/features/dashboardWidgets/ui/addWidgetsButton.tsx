@@ -55,7 +55,7 @@ export const AddWidgetsButton = () => {
         <PlusIcon aria-hidden="true" />
       </Button>
 
-      <DrawerContent className="w-[min(100%,34rem)]">
+      <DrawerContent className="min-h-0 w-[min(100%,34rem)]">
         <DrawerHeader className="relative pr-14">
           <DrawerTitle>Add widgets</DrawerTitle>
           <DrawerDescription>
@@ -64,7 +64,7 @@ export const AddWidgetsButton = () => {
           <DrawerCloseButton />
         </DrawerHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-6">
+        <div className="h-0 min-h-0 flex-1 touch-pan-y overflow-x-hidden overflow-y-scroll overscroll-y-contain p-6 [-webkit-overflow-scrolling:touch]">
           <div className="flex flex-col gap-6">
             {dashboardWidgetSections.map((section) => {
               const sectionWidgets = dashboardWidgetCatalog.filter(
