@@ -9,6 +9,7 @@ const initialState = {
   mode: null as ModalStore['mode'],
   selectedColumnId: null,
   initialTaskDate: null,
+  initialFolderDate: null,
   editingFolderId: null,
   editingTaskId: null,
 };
@@ -16,12 +17,13 @@ const initialState = {
 export const useBoardModalStore = create<ModalStore>((set) => ({
   ...initialState,
 
-  openCreateFolder: (columnId) =>
+  openCreateFolder: (columnId, initialDate) =>
     set({
       isOpen: true,
       mode: 'create-folder',
       selectedColumnId: columnId,
       initialTaskDate: null,
+      initialFolderDate: initialDate ?? null,
       editingFolderId: null,
       editingTaskId: null,
     }),
@@ -32,6 +34,7 @@ export const useBoardModalStore = create<ModalStore>((set) => ({
       mode: 'edit-folder',
       selectedColumnId: columnId,
       initialTaskDate: null,
+      initialFolderDate: null,
       editingFolderId: folderId,
       editingTaskId: null,
     }),
@@ -44,6 +47,7 @@ export const useBoardModalStore = create<ModalStore>((set) => ({
       editingTaskId: null,
       selectedColumnId: null,
       initialTaskDate: initialDate ?? null,
+      initialFolderDate: null,
     }),
 
   openEditTask: (taskId) =>
@@ -54,6 +58,7 @@ export const useBoardModalStore = create<ModalStore>((set) => ({
       editingFolderId: null,
       selectedColumnId: null,
       initialTaskDate: null,
+      initialFolderDate: null,
     }),
 
   closeModal: () => set(initialState),

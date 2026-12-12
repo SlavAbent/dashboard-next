@@ -14,8 +14,13 @@ import { notifications } from '@/shared/lib/notifications';
 
 export const useFolderForm = () => {
   const { taskFolders } = useBoardStore();
-  const { mode, editingFolderId, closeModal, selectedColumnId } =
-    useBoardModalStore();
+  const {
+    mode,
+    editingFolderId,
+    closeModal,
+    selectedColumnId,
+    initialFolderDate,
+  } = useBoardModalStore();
   const isEditFolderMode = mode === 'edit-folder';
 
   const createFolder = useCreateFolder();
@@ -27,11 +32,11 @@ export const useFolderForm = () => {
     () => ({
       title: folder?.title ?? '',
       columnId: folder?.columnId ?? selectedColumnId ?? '',
-      startDate: folder?.startDate ?? null,
-      endDate: folder?.endDate ?? null,
+      startDate: folder?.startDate ?? initialFolderDate,
+      endDate: folder?.endDate ?? initialFolderDate,
       priority: folder?.priority ?? 'none',
     }),
-    [folder, selectedColumnId]
+    [folder, initialFolderDate, selectedColumnId]
   );
 
   const folderForm = useForm<FolderValues>({

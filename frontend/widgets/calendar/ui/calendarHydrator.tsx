@@ -50,7 +50,7 @@ export const CalendarHydrator = ({
         tasksByDate={tasksByDate}
         foldersByDate={foldersByDate}
         onSelectDate={setSelectedDate}
-        onCreateFolder={() => actions.openCreateFolder('planning')}
+        onCreateFolder={(date) => actions.openCreateFolder('planning', date)}
         onCreateTask={(date, folderId) =>
           actions.openCreateTask(folderId, date)
         }
@@ -102,7 +102,9 @@ export const CalendarHydrator = ({
             folders={
               foldersByDate.get(format(selectedDate, 'yyyy-MM-dd')) ?? []
             }
-            onCreateFolder={() => actions.openCreateFolder('planning')}
+            onCreateFolder={(date) =>
+              actions.openCreateFolder('planning', date)
+            }
             onCreateTask={(date, folderId) =>
               actions.openCreateTask(folderId, date)
             }

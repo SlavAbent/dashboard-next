@@ -15,7 +15,7 @@ type CalendarSelectedDayPanelProps = {
   date: Date;
   tasks: Task[];
   folders: TaskFolder[];
-  onCreateFolder: () => void;
+  onCreateFolder: (date: string) => void;
   onCreateTask: (date: string, folderId?: string) => void;
   onEditTask: (taskId: string) => void;
   onEditFolder: (folderId: string, columnId: string) => void;
@@ -60,7 +60,9 @@ export const CalendarSelectedDayPanel = ({
           size="icon"
           aria-label={`Add ${visibleItems === 'tasks' ? 'task' : 'folder'} for ${dateKey}`}
           onClick={() =>
-            visibleItems === 'tasks' ? onCreateTask(dateKey) : onCreateFolder()
+            visibleItems === 'tasks'
+              ? onCreateTask(dateKey)
+              : onCreateFolder(dateKey)
           }
           className={`${calendarControlClass} size-10 bg-background`}>
           <PlusIcon aria-hidden="true" />
@@ -104,7 +106,7 @@ export const CalendarSelectedDayPanel = ({
               onClick={() =>
                 visibleItems === 'tasks'
                   ? onCreateTask(dateKey)
-                  : onCreateFolder()
+                  : onCreateFolder(dateKey)
               }
               className="mt-4 gap-2">
               <PlusIcon className="size-4" aria-hidden="true" />

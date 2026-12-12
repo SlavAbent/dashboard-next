@@ -6,10 +6,11 @@ export type ModalStore = {
   mode: ModalMode;
   selectedColumnId: string | null;
   initialTaskDate: string | null;
+  initialFolderDate: string | null;
   editingFolderId: string | null;
   editingTaskId: string | null;
 
-  openCreateFolder: (columnId: string) => void;
+  openCreateFolder: (columnId: string, initialDate?: string) => void;
   openEditFolder: (folderId: string, columnId: string) => void;
   openCreateTask: (folderId?: string, initialDate?: string) => void;
   openEditTask: (taskId: string) => void;

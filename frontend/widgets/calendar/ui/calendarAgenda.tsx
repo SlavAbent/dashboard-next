@@ -25,7 +25,7 @@ type CalendarAgendaProps = {
   tasksByDate: Map<string, Task[]>;
   foldersByDate: Map<string, TaskFolder[]>;
   onSelectDate: (date: Date) => void;
-  onCreateFolder: () => void;
+  onCreateFolder: (date: string) => void;
   onCreateTask: (date: string, folderId?: string) => void;
   onEditTask: (taskId: string) => void;
   onEditFolder: (folderId: string, columnId: string) => void;
@@ -89,7 +89,7 @@ export const CalendarAgenda = ({
             onClick={() =>
               defaultVisibleItems === 'tasks'
                 ? onCreateTask(format(selectedDate, 'yyyy-MM-dd'))
-                : onCreateFolder()
+                : onCreateFolder(format(selectedDate, 'yyyy-MM-dd'))
             }
             className="gap-2">
             <PlusIcon className="size-4" aria-hidden="true" />
@@ -130,7 +130,7 @@ export const CalendarAgenda = ({
                   onClick={() =>
                     visibleItems === 'tasks'
                       ? onCreateTask(dateKey)
-                      : onCreateFolder()
+                      : onCreateFolder(dateKey)
                   }
                   className={`${calendarControlClass} size-10 bg-background`}>
                   <PlusIcon aria-hidden="true" />
@@ -167,7 +167,7 @@ export const CalendarAgenda = ({
                   onClick={() =>
                     visibleItems === 'tasks'
                       ? onCreateTask(dateKey)
-                      : onCreateFolder()
+                      : onCreateFolder(dateKey)
                   }
                   className="w-full rounded-lg border border-dashed px-3 py-4 text-left text-sm text-muted-foreground hover:bg-muted/50">
                   No {visibleItems} scheduled. Add one.
