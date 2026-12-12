@@ -95,6 +95,7 @@ colima stop
 | pnpm db:studio | Open Prisma Studio to inspect local database records. |
 | pnpm db:generate | Generate the Prisma client. |
 | pnpm db:migrate | Apply checked-in Prisma migrations. |
+| pnpm db:migrate:prod | Apply pending migrations to the production database using Vercel credentials. |
 | pnpm build | Build the Next.js application. |
 | pnpm storybook | Run Storybook on port 6006. |
 | pnpm lint | Run ESLint. |

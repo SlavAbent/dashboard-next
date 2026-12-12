@@ -11,6 +11,7 @@
     "db:studio": "prisma studio",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
+    "db:migrate:prod": "pnpm dlx vercel@68.9.0 --scope slavabents-projects env run -e production -p dashboard-next -- sh -c 'DATABASE_URL=\"${DATABASE_URL_UNPOOLED:?DATABASE_URL_UNPOOLED is required}\" pnpm db:migrate'",
     "db:seed": "node backend/scripts/seed-legacy-data.ts",
     "dev": "pnpm db:start && pnpm db:generate && pnpm db:migrate && pnpm db:seed && pnpm backend",
     "backend": "node ./backend/server.js",
