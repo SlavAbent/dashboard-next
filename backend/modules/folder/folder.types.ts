@@ -8,6 +8,8 @@ export type FolderDto = {
   startDate: string | null;
   endDate: string | null;
   priority: Priority;
+  createdAt: string | null;
+  createdAtEstimated: boolean;
 };
 
 export type CreateFolderInput = {

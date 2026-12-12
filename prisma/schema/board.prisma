@@ -26,13 +26,15 @@ model BoardColumn {
 }
 
 model TaskFolder {
-  id        String       @id @default(cuid())
-  columnId  String
-  title     String
-  order     Float
-  startDate DateTime?    @db.Date
-  endDate   DateTime?    @db.Date
-  priority  TaskPriority @default(NONE)
+  id                 String       @id @default(cuid())
+  columnId           String
+  title              String
+  order              Float
+  startDate          DateTime?    @db.Date
+  endDate            DateTime?    @db.Date
+  priority           TaskPriority @default(NONE)
+  createdAt          DateTime     @default(now())
+  createdAtEstimated Boolean      @default(false)
 
   column BoardColumn @relation(fields: [columnId], references: [id], onDelete: Cascade)
   tasks  Task[]

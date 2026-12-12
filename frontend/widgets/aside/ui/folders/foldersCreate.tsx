@@ -24,7 +24,7 @@ export const FoldersCreate = ({ data }: FoldersCreateProps) => {
         collapsed ? 'w-[64px]' : 'w-60'
       )}>
       {data.menu.map((folder) => {
-        if (folder.slug === 'tasks' || folder.slug === 'calendar') return null;
+        if (folder.slug === 'tasks') return null;
         const { isActive, href } = normalizePath(pathname, folder.slug);
 
         return (

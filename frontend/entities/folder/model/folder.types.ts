@@ -6,9 +6,14 @@ export type TaskFolder = Schedule & {
   columnId: string;
   title: string;
   order: number;
+  createdAt?: string | null;
+  createdAtEstimated?: boolean;
 };
 
-export type CreateFolder = Omit<TaskFolder, 'id'>;
+export type CreateFolder = Omit<
+  TaskFolder,
+  'id' | 'createdAt' | 'createdAtEstimated'
+>;
 export type UpdateFolderPayload = {
   title?: string;
   columnId?: string;

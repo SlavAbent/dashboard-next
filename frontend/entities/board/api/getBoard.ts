@@ -13,17 +13,22 @@ export type BoardSnapshot = {
 };
 
 export const getBoard = cache(
-  async (projectId?: string): Promise<BoardSnapshot> => {
+  async (projectId?: string | null): Promise<BoardSnapshot> => {
     const cookieStore = await cookies();
     const selectedProjectId =
-      projectId ?? cookieStore.get('dashboard_project')?.value;
-    if (!selectedProjectId) return { columns: [], folders: [], tasks: [] };
+      projectId === undefined
+        ? cookieStore.get('dashboard_project')?.value
+        : projectId;
+    if (selectedProjectId === undefined)
+      return { columns: [], folders: [], tasks: [] };
     const port = process.env.PORT ?? '3000';
     const origin =
       process.env.BACKEND_INTERNAL_URL ??
       process.env.APP_ORIGIN ??
       `http://localhost:${port}`;
-    const endpoint = `/api/v1/projects/${encodeURIComponent(selectedProjectId)}/board`;
+    const endpoint = selectedProjectId
+      ? `/api/v1/projects/${encodeURIComponent(selectedProjectId)}/board`
+      : '/api/v1/board';
     const response = await fetch(`${origin}${endpoint}`, {
       headers: { cookie: cookieStore.toString() },
       cache: 'no-store',

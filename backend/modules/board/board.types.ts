@@ -16,7 +16,11 @@ export type BoardSnapshot = {
 
 export type BoardTemplate = {
   columns: ColumnDto[];
-  folders: Array<Omit<FolderDto, 'id'> & { templateId: string }>;
+  folders: Array<
+    Omit<FolderDto, 'id' | 'createdAt' | 'createdAtEstimated'> & {
+      templateId: string;
+    }
+  >;
   tasks: Array<
     Omit<TaskDto, 'id' | 'taskFolderId' | 'createdAt' | 'updatedAt'> & {
       folderTemplateId: string;

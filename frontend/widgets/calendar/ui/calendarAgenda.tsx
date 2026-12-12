@@ -32,6 +32,7 @@ type CalendarAgendaProps = {
   onMoveTaskToFolder: (taskId: string, folderId: string) => void;
   onToggleTask: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
+  onDeleteFolder: (folderId: string) => void;
 };
 
 export const CalendarAgenda = ({
@@ -48,6 +49,7 @@ export const CalendarAgenda = ({
   onMoveTaskToFolder,
   onToggleTask,
   onDeleteTask,
+  onDeleteFolder,
 }: CalendarAgendaProps) => {
   const defaultVisibleItems = useCalendarStore(
     (state) => state.defaultVisibleItems
@@ -154,6 +156,7 @@ export const CalendarAgenda = ({
                           key={folder.id}
                           folder={folder}
                           onEdit={onEditFolder}
+                          onDelete={onDeleteFolder}
                           onCreateTask={(folderId) =>
                             onCreateTask(dateKey, folderId)
                           }

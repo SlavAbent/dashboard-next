@@ -20,6 +20,30 @@ const task = (overrides: Partial<Task> = {}): Task => ({
 });
 
 describe('calendar task grouping', () => {
+  it('places undated items on their creation day without changing their dates', () => {
+    const unscheduledTask = task({
+      startDate: null,
+      endDate: null,
+      createdAt: '2026-11-09T12:00:00.000Z',
+    });
+    const folder: TaskFolder = {
+      id: 'folder-2',
+      columnId: 'planning',
+      title: 'Folder',
+      order: 0,
+      startDate: null,
+      endDate: null,
+      priority: 'none',
+      createdAt: '2026-11-08T12:00:00.000Z',
+      createdAtEstimated: true,
+    };
+    expect(groupTasksByDate([unscheduledTask]).get('2026-11-09')).toEqual([
+      unscheduledTask,
+    ]);
+    expect(groupFoldersByDate([folder]).get('2026-11-08')).toEqual([folder]);
+    expect(unscheduledTask.startDate).toBeNull();
+    expect(folder.startDate).toBeNull();
+  });
   it('places a range task into every included calendar day', () => {
     const grouped = groupTasksByDate([
       task({ startDate: '2026-11-10', endDate: '2026-11-12' }),

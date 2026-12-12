@@ -86,6 +86,7 @@ const meta = {
     onMoveTaskToFolder: () => undefined,
     onToggleTask: () => undefined,
     onDeleteTask: () => undefined,
+    onDeleteFolder: () => undefined,
     onQuickCreateTask: () => undefined,
   },
   decorators: [

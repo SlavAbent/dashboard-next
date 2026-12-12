@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import { useState } from 'react';
 
 import { CalendarNavigation } from '@/features/calendarNavigation';
 
@@ -43,3 +44,21 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+const ProjectsExample = () => {
+  const [selectedProjects, setSelectedProjects] = useState<string[]>([]);
+  return (
+    <CalendarToolbar
+      columns={[]}
+      folders={[]}
+      projects={[
+        { id: 'one', name: 'Тестовый' },
+        { id: 'two', name: 'Новое' },
+      ]}
+      selectedProjects={selectedProjects}
+      onProjectsChange={setSelectedProjects}
+    />
+  );
+};
+
+export const Projects: Story = { render: () => <ProjectsExample /> };
