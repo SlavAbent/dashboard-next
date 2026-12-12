@@ -143,6 +143,7 @@ const RecentMessagesPreview = () => (
     </ul>
   </PreviewCardContent>
 );
+
 export const WidgetPreview = ({ widgetId }: WidgetPreviewProps) => {
   switch (widgetId) {
     case 'clock':
