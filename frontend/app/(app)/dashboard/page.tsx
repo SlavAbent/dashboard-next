@@ -7,8 +7,10 @@ import {
   type DashboardWidgetId,
 } from '@/features/dashboardWidgets';
 import {
+  AnalogClockCard,
   BoardColumnsCard,
   ClockCard,
+  CurrentWeatherCard,
   DashboardGrid,
   type DashboardWidgetItem,
   PomodoroCard,
@@ -27,12 +29,19 @@ export default async function Dashboard() {
 
   const widgetContent: Record<DashboardWidgetId, ReactNode> = {
     clock: <ClockCard />,
+    'analog-clock': <AnalogClockCard />,
     pomodoro: <PomodoroCard />,
     weather: <WeatherCard />,
+    'weather-current': <CurrentWeatherCard />,
     'board-overview': <BoardColumnsCard />,
+    'board-overview-half': <BoardColumnsCard compact />,
     'task-progress': <TaskProgressCard />,
+    'task-progress-medium': <TaskProgressCard compact />,
+    'task-progress-half': <TaskProgressCard compact />,
     'recent-tasks': <RecentActivityCard />,
+    'recent-tasks-medium': <RecentActivityCard compact />,
     'recent-messages': <RecentMessagesCard />,
+    'recent-messages-medium': <RecentMessagesCard compact />,
   };
 
   const widgets: DashboardWidgetItem[] = dashboardWidgetCatalog.map(

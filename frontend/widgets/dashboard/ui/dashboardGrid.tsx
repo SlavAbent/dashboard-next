@@ -81,7 +81,7 @@ export const DashboardGrid = ({ widgets }: DashboardGridProps) => {
         sm:grid-cols-8
         sm:gap-4
         sm:p-4
-        xl:grid-cols-12
+        xl:grid-cols-24
         xl:p-8
       `}>
         {visibleOrder.map((id, index) => {

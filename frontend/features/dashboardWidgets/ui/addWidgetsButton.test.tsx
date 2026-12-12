@@ -79,7 +79,9 @@ describe('AddWidgetsButton', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add widgets' }));
     expect(screen.getByRole('dialog', { name: 'Add widgets' })).toBeVisible();
-    expect(screen.getByText('Task progress')).toBeVisible();
+    expect(
+      screen.getByText(/Task progress: Done and pending tasks/)
+    ).toBeVisible();
     expect(
       screen.getByRole('heading', { name: 'Other activities' })
     ).toBeVisible();
@@ -103,7 +105,9 @@ describe('AddWidgetsButton', () => {
     expect(weatherSection).not.toBeNull();
 
     await user.click(
-      within(weatherSection as HTMLElement).getByRole('button', { name: 'Add' })
+      within(weatherSection as HTMLElement).getByRole('button', {
+        name: 'Add Weather',
+      })
     );
     expect(useDashboardLayoutStore.getState()).toMatchObject({
       order: ['clock', 'weather'],

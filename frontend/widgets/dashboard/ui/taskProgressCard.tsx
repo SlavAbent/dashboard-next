@@ -2,7 +2,11 @@ import { getBoard } from '@/entities/board/api/getBoard';
 
 import { TaskProgressCardClient } from './taskProgressCardClient';
 
-export const TaskProgressCard = async () => {
+export const TaskProgressCard = async ({
+  compact = false,
+}: {
+  compact?: boolean;
+}) => {
   const { tasks } = await getBoard();
 
   const totalCount = tasks.length;
@@ -22,6 +26,7 @@ export const TaskProgressCard = async () => {
       undoneCount={undoneCount}
       donePercent={donePercent}
       undonePercent={undonePercent}
+      compact={compact}
     />
   );
 };

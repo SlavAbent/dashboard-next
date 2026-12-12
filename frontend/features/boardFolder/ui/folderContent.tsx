@@ -18,6 +18,7 @@ type FolderContentProps = {
   startDate: string | null;
   endDate: string | null;
   priority: Priority;
+  isDraggable?: boolean;
   dragHandleRef?: Ref<HTMLDivElement>;
   isDragging?: boolean;
 };
@@ -29,6 +30,7 @@ const FolderContent = ({
   startDate,
   endDate,
   priority,
+  isDraggable = false,
   dragHandleRef,
   isDragging,
 }: FolderContentProps) => {
@@ -70,7 +72,10 @@ const FolderContent = ({
       <div className="flex items-center px-5 py-[18px]">
         <div
           ref={dragHandleRef}
-          className="flex min-w-0 grow cursor-grab items-center active:cursor-grabbing">
+          className={cn(
+            'flex min-w-0 grow items-center',
+            isDraggable && 'cursor-grab active:cursor-grabbing'
+          )}>
           <div className="min-w-0">
             <TypographyP text={title} />
             <ScheduleMeta

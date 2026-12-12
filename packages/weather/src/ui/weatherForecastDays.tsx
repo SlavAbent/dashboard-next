@@ -4,7 +4,9 @@ import { getWeatherIcon } from '../config/weatherIcons';
 import type { OpenWeatherForecastResponse } from '../types';
 import { WeatherText } from './weatherPrimitives';
 
-type ForecastDay = NonNullable<OpenWeatherForecastResponse['list']>[number];
+export type ForecastDay = NonNullable<
+  OpenWeatherForecastResponse['list']
+>[number];
 
 export const WeatherForecastDays = ({
   days,

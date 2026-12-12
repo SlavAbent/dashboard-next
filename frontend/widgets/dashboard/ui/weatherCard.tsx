@@ -1,6 +1,6 @@
 'use client';
 
-import { WeatherContent } from '@dashboard/weather';
+import { CurrentWeather, WeatherContent } from '@dashboard/weather';
 
 import { DashboardCard } from './dashboardCard';
 
@@ -11,3 +11,9 @@ export const WeatherCard = () => {
     </DashboardCard>
   );
 };
+
+export const CurrentWeatherCard = () => (
+  <DashboardCard contentClassName="items-center justify-center">
+    <CurrentWeather />
+  </DashboardCard>
+);

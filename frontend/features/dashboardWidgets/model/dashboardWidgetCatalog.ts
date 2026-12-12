@@ -1,5 +1,12 @@
 export type DashboardWidgetSize =
-  'icon' | 'small' | 'medium' | 'large' | 'wide' | 'tall' | 'extraLarge';
+  | 'icon'
+  | 'half'
+  | 'small'
+  | 'medium'
+  | 'large'
+  | 'wide'
+  | 'tall'
+  | 'extraLarge';
 
 export const dashboardWidgetSections = [
   { id: 'clock', label: 'Clock' },
@@ -23,6 +30,13 @@ export const dashboardWidgetCatalog = [
     section: 'clock',
   },
   {
+    id: 'analog-clock',
+    label: 'Analog clock',
+    description: 'Time with hands',
+    size: 'half',
+    section: 'clock',
+  },
+  {
     id: 'pomodoro',
     label: 'Pomodoro',
     description: 'Focus timer',
@@ -37,10 +51,24 @@ export const dashboardWidgetCatalog = [
     section: 'weather',
   },
   {
+    id: 'weather-current',
+    label: 'Current weather',
+    description: 'Current conditions',
+    size: 'half',
+    section: 'weather',
+  },
+  {
     id: 'board-overview',
     label: 'Board overview',
     description: 'Column progress',
-    size: 'tall',
+    size: 'medium',
+    section: 'board',
+  },
+  {
+    id: 'board-overview-half',
+    label: 'Board overview (compact)',
+    description: 'Column progress',
+    size: 'half',
     section: 'board',
   },
   {
@@ -51,6 +79,20 @@ export const dashboardWidgetCatalog = [
     section: 'tasks',
   },
   {
+    id: 'task-progress-medium',
+    label: 'Task progress (medium)',
+    description: 'Done and pending tasks',
+    size: 'medium',
+    section: 'tasks',
+  },
+  {
+    id: 'task-progress-half',
+    label: 'Task progress (compact)',
+    description: 'Done and pending tasks',
+    size: 'half',
+    section: 'tasks',
+  },
+  {
     id: 'recent-tasks',
     label: 'Recent tasks',
     description: 'Latest task updates',
@@ -58,10 +100,24 @@ export const dashboardWidgetCatalog = [
     section: 'tasks',
   },
   {
+    id: 'recent-tasks-medium',
+    label: 'Recent tasks (medium)',
+    description: 'Latest task updates',
+    size: 'medium',
+    section: 'tasks',
+  },
+  {
     id: 'recent-messages',
     label: 'Recent messages',
     description: 'Latest chat messages',
     size: 'large',
+    section: 'messages',
+  },
+  {
+    id: 'recent-messages-medium',
+    label: 'Recent messages (medium)',
+    description: 'Latest chat messages',
+    size: 'medium',
     section: 'messages',
   },
 ] as const satisfies ReadonlyArray<{

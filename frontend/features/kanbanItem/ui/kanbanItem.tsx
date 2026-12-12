@@ -22,6 +22,7 @@ const KanbanItem = (props: KanbanItemType) => {
         startDate={folder.startDate}
         endDate={folder.endDate}
         priority={folder.priority}
+        isDraggable
         dragHandleRef={handleRef}
         isDragging={isDragging}
       />

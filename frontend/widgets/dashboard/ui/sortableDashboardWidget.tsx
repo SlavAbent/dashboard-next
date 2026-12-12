@@ -9,13 +9,15 @@ import type { ReactNode } from 'react';
 import type { DashboardWidgetSize } from '@/features/dashboardWidgets';
 
 const widgetSizeClasses: Record<DashboardWidgetSize, string> = {
-  icon: 'col-span-2 row-span-1 sm:col-span-2 xl:col-span-2',
-  small: 'col-span-2 row-span-2 sm:col-span-4 xl:col-span-3',
-  medium: 'col-span-4 row-span-2 sm:col-span-4 xl:col-span-3',
-  large: 'col-span-4 row-span-3 sm:col-span-8 xl:col-span-6',
-  wide: 'col-span-4 row-span-2 sm:col-span-8 xl:col-span-6',
-  tall: 'col-span-4 row-span-3 sm:col-span-4 xl:col-span-3',
-  extraLarge: 'col-span-4 row-span-4 sm:col-span-8 sm:row-span-3 xl:col-span-6',
+  icon: 'col-span-2 row-span-1 sm:col-span-2 xl:col-span-4',
+  half: 'col-span-2 row-span-2 sm:col-span-2 xl:col-span-3',
+  small: 'col-span-2 row-span-2 sm:col-span-4 xl:col-span-6',
+  medium: 'col-span-4 row-span-2 sm:col-span-4 xl:col-span-6',
+  large: 'col-span-4 row-span-3 sm:col-span-8 xl:col-span-12',
+  wide: 'col-span-4 row-span-2 sm:col-span-8 xl:col-span-12',
+  tall: 'col-span-4 row-span-3 sm:col-span-4 xl:col-span-6',
+  extraLarge:
+    'col-span-4 row-span-4 sm:col-span-8 sm:row-span-3 xl:col-span-12',
 };
 
 type SortableDashboardWidgetProps = {

@@ -26,3 +26,33 @@ export const WeatherTrigger = () => {
     </div>
   );
 };
+
+export const CurrentWeather = () => {
+  const { weather } = useWeatherState();
+  const current = weather.data?.list?.[0];
+  const Icon = getWeatherIcon(current?.weather?.[0]?.icon ?? '01d');
+
+  if (weather.isFetching && !current) {
+    return <WeatherSkeleton className="mx-auto size-14 rounded-full" />;
+  }
+
+  return (
+    <div
+      role="img"
+      aria-label={
+        current
+          ? `${Math.floor(current.main.temp)}°C, ${current.weather?.[0]?.description ?? 'current weather'}`
+          : 'Current weather unavailable'
+      }
+      className="flex min-w-0 flex-col items-center justify-center gap-1">
+      {createElement(Icon, {
+        'aria-hidden': true,
+        size: 48,
+        className: 'shrink-0 text-muted-foreground',
+      })}
+      <span className="text-base font-semibold tabular-nums">
+        {current ? `${Math.floor(current.main.temp)}°C` : '—'}
+      </span>
+    </div>
+  );
+};
