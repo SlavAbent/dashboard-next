@@ -11,7 +11,10 @@ import { useAsideStore } from '@/entities/aside/model/aside.store';
 import type { BoardViewMode } from '@/entities/board';
 import { useViewStore } from '@/entities/board/model/list.store';
 import type { NavigationMenuItem } from '@/entities/navigation';
-import { CalendarNavigation } from '@/features/calendarNavigation';
+import {
+  CalendarNavigationControls,
+  CalendarPeriodLabel,
+} from '@/features/calendarNavigation';
 import {
   AddWidgetsButton,
   DashboardLockButton,
@@ -87,35 +90,45 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
           </span>
         </Button>
       )}
-      <div className="flex min-w-0 grow items-center gap-2 sm:gap-4 md:gap-6">
-        <TypographyH3
-          text={title}
-          className={cn('flex shrink-0', showProfileDropdown && 'grow')}
-        />
-
-        {showCalendarNavigation && <CalendarNavigation />}
-
-        <div
-          className={cn(
-            '',
-            hasGrid ? 'flex items-center overflow-x-auto' : 'hidden'
-          )}>
-          {hasGrid &&
-            views.map((filter: FilterType) => {
-              const { id, name } = filter;
-              return (
-                <View
-                  key={id}
-                  filter={filter}
-                  isActive={activeFilterId === id}
-                  handleFilterClick={() =>
-                    handleFilterClick(id, name as BoardViewMode)
-                  }
-                />
-              );
-            })}
+      {showCalendarNavigation ? (
+        <div className="flex w-full min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-6">
+          <div className="flex min-w-0 items-baseline gap-3">
+            <TypographyH3 text={title} className="flex shrink-0" />
+            <CalendarPeriodLabel className="min-w-0 flex-1 text-base md:text-lg" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <CalendarNavigationControls />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="flex min-w-0 grow items-center gap-2 sm:gap-4 md:gap-6">
+          <TypographyH3
+            text={title}
+            className={cn('flex shrink-0', showProfileDropdown && 'grow')}
+          />
+
+          <div
+            className={cn(
+              '',
+              hasGrid ? 'flex items-center overflow-x-auto' : 'hidden'
+            )}>
+            {hasGrid &&
+              views.map((filter: FilterType) => {
+                const { id, name } = filter;
+                return (
+                  <View
+                    key={id}
+                    filter={filter}
+                    isActive={activeFilterId === id}
+                    handleFilterClick={() =>
+                      handleFilterClick(id, name as BoardViewMode)
+                    }
+                  />
+                );
+              })}
+          </div>
+        </div>
+      )}
       {hasFilters && !showChatRoomCreate && (
         <div className="w-full overflow-x-auto md:w-auto">
           <TaskFilters />

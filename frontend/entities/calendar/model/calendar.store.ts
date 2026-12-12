@@ -25,12 +25,14 @@ const defaultFilters: CalendarFilters = {
 
 type CalendarStore = {
   currentMonth: Date;
+  selectedDate: Date;
   viewMode: CalendarViewMode;
   defaultVisibleItems: CalendarItemType;
   visibleItemsByDate: Record<string, CalendarItemType>;
   expandedDates: Record<string, boolean>;
   filters: CalendarFilters;
   showCurrentMonth: () => void;
+  setSelectedDate: (date: Date) => void;
   showPreviousMonth: () => void;
   showNextMonth: () => void;
   showItemsForDate: (date: string, items: CalendarItemType) => void;
@@ -51,22 +53,39 @@ const moveCurrentPeriod = (
   return addMonths(date, direction);
 };
 
+const today = new Date();
+
 export const useCalendarStore = create<CalendarStore>((set) => ({
-  currentMonth: startOfMonth(new Date()),
+  currentMonth: startOfMonth(today),
+  selectedDate: today,
   viewMode: 'month',
   defaultVisibleItems: 'tasks',
   visibleItemsByDate: {},
   expandedDates: {},
   filters: defaultFilters,
-  showCurrentMonth: () => set({ currentMonth: new Date() }),
+  showCurrentMonth: () => {
+    const date = new Date();
+    set({ currentMonth: date, selectedDate: date });
+  },
+  setSelectedDate: (selectedDate) => set({ selectedDate }),
   showPreviousMonth: () =>
-    set((state) => ({
-      currentMonth: moveCurrentPeriod(state.currentMonth, state.viewMode, -1),
-    })),
+    set((state) => {
+      const currentMonth = moveCurrentPeriod(
+        state.currentMonth,
+        state.viewMode,
+        -1
+      );
+      return { currentMonth, selectedDate: currentMonth };
+    }),
   showNextMonth: () =>
-    set((state) => ({
-      currentMonth: moveCurrentPeriod(state.currentMonth, state.viewMode, 1),
-    })),
+    set((state) => {
+      const currentMonth = moveCurrentPeriod(
+        state.currentMonth,
+        state.viewMode,
+        1
+      );
+      return { currentMonth, selectedDate: currentMonth };
+    }),
   showItemsForDate: (date, items) =>
     set((state) => ({
       visibleItemsByDate: {

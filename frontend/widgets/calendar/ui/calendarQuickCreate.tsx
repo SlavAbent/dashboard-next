@@ -30,7 +30,7 @@ export const CalendarQuickCreate = ({
           title="Quick add task"
           aria-label={`Quick add task for ${dateKey}`}
           onClick={() => setIsOpen(true)}
-          className="absolute inset-0 flex items-center justify-center rounded-sm hover:bg-muted">
+          className="absolute inset-0 flex items-center justify-center rounded-md border border-input bg-background hover:bg-muted">
           <PlusIcon className="size-3.5" />
         </button>
       )}
@@ -39,9 +39,10 @@ export const CalendarQuickCreate = ({
           className={tw`
           absolute
           top-0
-          left-0
+          right-0
           flex
           w-48
+          max-w-[calc(100vw-2rem)]
           items-center
           gap-1
           rounded-sm

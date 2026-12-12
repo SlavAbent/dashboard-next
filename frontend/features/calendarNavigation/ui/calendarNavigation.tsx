@@ -1,14 +1,44 @@
 'use client';
 
-import { tw } from '@dashboard/tailwind';
-import { Button, NativeSelect } from '@dashboard/ui';
+import { Button } from '@dashboard/ui';
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
-import { format } from 'date-fns';
+import { format, startOfMonth } from 'date-fns';
 
 import { useCalendarStore } from '@/entities/calendar';
+import {
+  calendarControlClass,
+  calendarSegmentButtonClass,
+  calendarSegmentGroupClass,
+} from '@/shared/lib/calendarControlStyles';
 
 export const CalendarNavigation = () => {
+  return (
+    <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-3">
+      <CalendarPeriodLabel />
+      <CalendarNavigationControls />
+    </div>
+  );
+};
+
+export const CalendarPeriodLabel = ({ className }: { className?: string }) => {
   const currentMonth = useCalendarStore((state) => state.currentMonth);
+  const viewMode = useCalendarStore((state) => state.viewMode);
+  const periodDate =
+    viewMode === 'month' ? startOfMonth(currentMonth) : currentMonth;
+
+  return (
+    <p
+      className={`min-w-0 truncate text-sm font-semibold capitalize md:text-base ${className ?? ''}`}>
+      {viewMode === 'day'
+        ? format(periodDate, 'EEEE, d MMMM yyyy')
+        : viewMode === 'week'
+          ? `Week of ${format(periodDate, 'd MMMM yyyy')}`
+          : format(periodDate, 'MMMM yyyy')}
+    </p>
+  );
+};
+
+export const CalendarNavigationControls = () => {
   const viewMode = useCalendarStore((state) => state.viewMode);
   const setViewMode = useCalendarStore((state) => state.setViewMode);
   const showCurrentMonth = useCalendarStore((state) => state.showCurrentMonth);
@@ -18,62 +48,46 @@ export const CalendarNavigation = () => {
   const showNextMonth = useCalendarStore((state) => state.showNextMonth);
 
   return (
-    <div
-      className={tw`
-      flex
-      min-w-0
-      flex-1
-      flex-wrap
-      items-center
-      justify-between
-      gap-2
-      sm:flex-nowrap
-      sm:gap-4
-    `}>
-      <div className="min-w-0">
-        <p className="truncate text-sm font-semibold capitalize md:text-base">
-          {viewMode === 'day'
-            ? format(currentMonth, 'EEEE, d MMMM yyyy')
-            : viewMode === 'week'
-              ? `Week of ${format(currentMonth, 'd MMMM yyyy')}`
-              : format(currentMonth, 'MMMM yyyy')}
-        </p>
-        <p className="hidden truncate text-xs text-muted-foreground lg:block">
-          Select a day to schedule a task
-        </p>
+    <div className="flex min-w-0 items-center gap-2 overflow-x-auto py-1 sm:gap-3">
+      <div className="flex shrink-0 items-center gap-1.5">
+        <div className={calendarSegmentGroupClass}>
+          {(['month', 'week', 'day'] as const).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={viewMode === mode}
+              onClick={() => setViewMode(mode)}
+              className={`${calendarSegmentButtonClass} capitalize`}>
+              {mode}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="ml-auto flex shrink-0 items-center gap-2">
-        <NativeSelect
-          aria-label="Calendar view"
-          value={viewMode}
-          onChange={(event) =>
-            setViewMode(event.target.value as typeof viewMode)
-          }
-          className="h-9 rounded-sm border border-input bg-background py-0 pr-8 pl-3 text-xs">
-          <option value="month">Month</option>
-          <option value="week">Week</option>
-          <option value="day">Day</option>
-        </NativeSelect>
-        <Button type="button" variant="outline" onClick={showCurrentMonth}>
-          Today
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label="Previous period"
-          onClick={showPreviousMonth}>
-          <CaretLeftIcon />
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label="Next period"
-          onClick={showNextMonth}>
-          <CaretRightIcon />
-        </Button>
-      </div>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={showCurrentMonth}
+        className={`${calendarControlClass} shrink-0 px-4`}>
+        Today
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        aria-label="Previous period"
+        onClick={showPreviousMonth}
+        className="size-10 shrink-0 rounded-md">
+        <CaretLeftIcon />
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        aria-label="Next period"
+        onClick={showNextMonth}
+        className="size-10 shrink-0 rounded-md">
+        <CaretRightIcon />
+      </Button>
     </div>
   );
 };

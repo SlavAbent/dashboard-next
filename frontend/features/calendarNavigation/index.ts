@@ -1,1 +1,5 @@
-export { CalendarNavigation } from '@/features/calendarNavigation/ui/calendarNavigation';
+export {
+  CalendarNavigation,
+  CalendarNavigationControls,
+  CalendarPeriodLabel,
+} from '@/features/calendarNavigation/ui/calendarNavigation';

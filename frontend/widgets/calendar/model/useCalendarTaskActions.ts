@@ -1,5 +1,4 @@
-import { getNextOrder, useBoardStore } from '@/entities/board';
-import type { TaskFolder } from '@/entities/folder';
+import { useBoardStore } from '@/entities/board';
 import type { Task } from '@/entities/task';
 import { useBoardModalStore } from '@/features/boardModal';
 import { notifications } from '@/shared/lib/notifications';
@@ -7,17 +6,17 @@ import { moveTaskScheduleToDate } from '@/widgets/calendar/lib/calendarTasks';
 
 type UseCalendarTaskActionsOptions = {
   tasks: Task[];
-  folders: TaskFolder[];
 };
 
 export const useCalendarTaskActions = ({
   tasks,
-  folders,
 }: UseCalendarTaskActionsOptions) => {
-  const addTask = useBoardStore((state) => state.addTask);
   const editTask = useBoardStore((state) => state.editTask);
   const toggleTask = useBoardStore((state) => state.toggleTask);
   const removeTask = useBoardStore((state) => state.removeTask);
+  const openCreateFolder = useBoardModalStore(
+    (state) => state.openCreateFolder
+  );
   const openCreateTask = useBoardModalStore((state) => state.openCreateTask);
   const openEditTask = useBoardModalStore((state) => state.openEditTask);
   const openEditFolder = useBoardModalStore((state) => state.openEditFolder);
@@ -66,34 +65,8 @@ export const useCalendarTaskActions = ({
     }
   };
 
-  const quickCreateTask = async (date: string, text: string) => {
-    const folder =
-      folders.find((item) => item.columnId === 'planning') ?? folders[0];
-    if (!folder) return;
-
-    const nextOrder = getNextOrder(
-      tasks.filter((task) => task.taskFolderId === folder.id)
-    );
-
-    try {
-      await notifications.task.run('create', () =>
-        addTask({
-          text,
-          tags: [],
-          taskFolderId: folder.id,
-          completed: false,
-          order: nextOrder,
-          startDate: date,
-          endDate: date,
-          priority: 'none',
-        })
-      );
-    } catch {
-      // The error notification is handled by the notification factory.
-    }
-  };
-
   return {
+    openCreateFolder,
     openCreateTask,
     openEditTask,
     openEditFolder,
@@ -101,6 +74,5 @@ export const useCalendarTaskActions = ({
     moveTaskToFolder,
     toggleCalendarTask,
     deleteCalendarTask,
-    quickCreateTask,
   };
 };

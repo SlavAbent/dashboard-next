@@ -24,6 +24,9 @@ export const useCalendarBoardData = ({
 }: UseCalendarBoardDataOptions) => {
   const hydratedRef = useRef(false);
   const currentMonth = useCalendarStore((state) => state.currentMonth);
+  const selectedDate = useCalendarStore(
+    (state) => state.selectedDate ?? state.currentMonth
+  );
   const viewMode = useCalendarStore((state) => state.viewMode);
   const filters = useCalendarStore((state) => state.filters);
   const storeTasks = useBoardStore((state) => state.tasks);
@@ -62,6 +65,7 @@ export const useCalendarBoardData = ({
 
   return {
     currentMonth,
+    selectedDate,
     viewMode,
     storeTasks,
     storeFolders,
