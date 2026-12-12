@@ -1,80 +1,104 @@
-<img width="1799" height="939" alt="Снимок экрана — 2026-06-26 в 17 16 43" src="https://github.com/user-attachments/assets/60cfbe4a-d65d-461d-bdb1-14639146aa11" />
+# Dashboard Next
 
-D A S H B O A R D - N E X T
+A personal productivity dashboard for organizing tasks and folders, planning with a calendar or Kanban board, and keeping useful tools in one place.
 
-ADD TASKS
-EDIT TASKS
-DELETE TASKS
-CREATE TASKS
+## Features
 
-FOLDERS, TASKS, KANBAN, TIME, POMODORO, WEATHER SEARCH, FLEXIBLE, DARK / LIGHT THEME and more...
+- Create, edit, delete, filter, and organize tasks and folders.
+- Plan tasks and folders in calendar views; move tasks between dates and folders.
+- Manage work with Kanban columns and drag-and-drop.
+- Add dashboard widgets for clocks, Pomodoro, tasks, weather, and chat.
+- Search for weather by location and view the current forecast.
+- Use private chat rooms with password-protected access.
+- Choose a light, dark, or device theme.
 
-STACK:
+## Tech stack
 
-- REACT 18.3.1
-- NEXT 15.5.18
-- JSON MOCK SERVER
-- ZUSTAND 5.0
-- DND KIT
-- TANSTACK
-- LUCIDE ICONS
-- ZOD
-- TAILWIND 4
-- SOCKET.IO
+- React 19 and Next.js 16 (App Router)
+- Express 5 API and Socket.IO
+- PostgreSQL with Prisma
+- Zustand, TanStack Query, and dnd-kit
+- Tailwind CSS 4, Lucide, and Zod
+- ESLint, Prettier, and Feature-Sliced Design
 
-- ESLINT
-- PRETTIER
+## Workspace packages
 
-- FSD
+- @dashboard/pomodoro — Pomodoro timer and state.
+- @dashboard/clock — compact, analog, and flip-clock widgets.
+- @dashboard/weather — location search and weather forecast UI.
+- @dashboard/chat — chat UI, message state, Socket.IO client, and server data loader.
 
-WORKSPACE MODULES:
+The frontend imports these packages through their public @dashboard/* entry points. Package implementations live in packages/*/src and do not import from frontend/ or the root lib/ directory.
 
-- `@dashboard/pomodoro` — Pomodoro timer and runtime;
-- `@dashboard/clock` — compact and flip-clock components;
-- `@dashboard/weather` — geolocation, city search and forecast UI;
-- `@dashboard/chat` — chat UI, message store, Socket.IO client and server data loader.
+## Requirements
 
-The application imports these modules through their public package entry points. Their implementation lives in `packages/*/src` and does not depend on files from `frontend`.
+- Node.js 24 or newer
+- pnpm 11
+- Docker with Docker Compose
 
+Colima is optional if Docker Desktop or another Docker-compatible runtime is available.
 
-GETTING STARTED
+## Getting started
 
-Make sure the following tools are installed:
-
-Node.js 24+, pnpm 11, Colima, Docker CLI, Docker Compose
-
-INSTALLATION:
 Clone the repository and install dependencies:
 
 git clone https://github.com/SlavAbent/dashboard-next.git
 cd dashboard-next
 pnpm install
-Environment Variables
 
-Create .env.local and configure the required environment variables:
+Create .env.local in the repository root:
 
-DATABASE_URL=postgresql://postgres@localhost:5432/dashboard_db
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/dashboard_db
 
+AUTH_SECRET=replace_with_a_long_random_secret
 AUTH_GOOGLE_ID=your_google_client_id
 AUTH_GOOGLE_SECRET=your_google_client_secret
-AUTH_SECRET=your_auth_secret
-Start the Project
 
-Start Colima: colima start
-Make sure Docker uses the Colima context: docker context use colima
+# Optional: enable weather search and forecasts.
+NEXT_PUBLIC_OPENWEATHER_API_KEY=your_openweathermap_api_key
 
-Start the development environment: pnpm dev
+Google OAuth credentials are required to sign in. Configure the OAuth client’s authorized redirect URI as http://localhost:3000/api/auth/callback/google for local development. Keep secrets in .env.local; do not commit them.
 
-The dev script automatically:
+Start the app:
 
-Starts the PostgreSQL container.
-Validates the database connection.
-Starts the backend API.
-Starts the JSON Server.
-Starts the Next.js development server.
+pnpm dev
 
-The application is available at: http://localhost:3000
+The pnpm dev script starts the PostgreSQL container, generates the Prisma client, applies available migrations, seeds the legacy demo chat messages, and starts the integrated Express and Next.js server. The app is available at http://localhost:3000 (http://localhost:3000).
 
-Stop PostgreSQL: pnpm db:stop
+The database data is stored in a Docker volume and persists when the container is stopped. Stop PostgreSQL with:
 
-Stop Colima only if it was started specifically for this project: colima stop
+pnpm db:stop
+
+If you use Colima, start it before pnpm dev and select its Docker context when needed:
+
+colima start
+docker context use colima
+
+Stop Colima only if you started it for this project:
+
+colima stop
+
+## Useful commands
+
+| Command | Description |
+|---|---|
+| pnpm dev | Start PostgreSQL, apply migrations, seed demo chat messages, and run the app. |
+| pnpm backend | Run the integrated backend and Next.js server without starting or migrating the database. |
+| pnpm db:start | Start the PostgreSQL container. |
+| pnpm db:stop | Stop PostgreSQL while preserving its data volume. |
+| pnpm db:logs | Follow PostgreSQL container logs. |
+| pnpm db:studio | Open Prisma Studio to inspect local database records. |
+| pnpm db:generate | Generate the Prisma client. |
+| pnpm db:migrate | Apply checked-in Prisma migrations. |
+| pnpm build | Build the Next.js application. |
+| pnpm storybook | Run Storybook on port 6006. |
+| pnpm lint | Run ESLint. |
+| pnpm typecheck | Run TypeScript checks. |
+| pnpm test | Run unit, backend, and Playwright component tests. |
+
+## Project structure
+
+backend/      Express API, authentication integration, chat sockets, and database scripts
+frontend/     Next.js application organized with Feature-Sliced Design
+packages/     Reusable workspace modules (chat, clock, pomodoro, weather, tailwind)
+prisma/       Prisma schema and database migrations
