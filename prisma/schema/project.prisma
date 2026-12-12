@@ -36,6 +36,7 @@ model ProjectChatGroup {
   projectId String
   createdById String
   name      String
+  passwordHash String?
   createdAt DateTime @default(now())
 
   project  Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)

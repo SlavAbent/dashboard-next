@@ -2,6 +2,7 @@ import type { Server as HttpServer } from 'node:http';
 
 import { Server } from 'socket.io';
 
+import { prisma } from '../../../lib/prisma.ts';
 import type { SessionResolver } from '../../shared/auth/session.ts';
 import {
   type ChatAdminResolver,
@@ -34,6 +35,35 @@ export const attachChat = (
     },
   });
   eventBus.subscribe((event) => {
+    if (event.type === 'project-chat-changed') {
+      void (async () => {
+        const sockets = await io
+          .in(`project-chat:${event.projectId}`)
+          .fetchSockets();
+        for (const socket of sockets) {
+          const userId = socket.data.user.id;
+          const project = await prisma.project.findFirst({
+            where: {
+              id: event.projectId,
+              archivedAt: null,
+              ...(isChatAdmin(socket.data.user)
+                ? {}
+                : {
+                    OR: [
+                      { ownerId: userId },
+                      { members: { some: { userId, status: 'ACCEPTED' } } },
+                    ],
+                  }),
+            },
+            select: { id: true },
+          });
+          if (project)
+            socket.emit('project-chat-changed', { projectId: event.projectId });
+          else await socket.leave(`project-chat:${event.projectId}`);
+        }
+      })().catch((error) => console.error('Project chat event failed:', error));
+      return;
+    }
     if (event.type === 'message-created') {
       io.to(roomChannel(event.message.roomId)).emit(
         'receive-message',
@@ -92,6 +122,48 @@ export const attachChat = (
   });
 
   io.on('connection', (socket) => {
+    socket.on(
+      'join-project-chat',
+      async (
+        input: { projectId?: unknown },
+        acknowledge?: SocketAcknowledgement
+      ) => {
+        try {
+          if (
+            typeof input?.projectId !== 'string' ||
+            input.projectId.length > 128
+          )
+            throw new Error('Invalid project');
+          const uid = socket.data.user.id;
+          const project = await prisma.project.findFirst({
+            where: {
+              id: input.projectId,
+              archivedAt: null,
+              ...(isChatAdmin(socket.data.user)
+                ? {}
+                : {
+                    OR: [
+                      { ownerId: uid },
+                      {
+                        members: { some: { userId: uid, status: 'ACCEPTED' } },
+                      },
+                    ],
+                  }),
+            },
+            select: { id: true },
+          });
+          if (!project) throw new Error('Access denied');
+          await socket.join(`project-chat:${input.projectId}`);
+          acknowledge?.({ ok: true });
+        } catch {
+          acknowledge?.({ ok: false, error: 'ROOM_ACCESS_DENIED' });
+        }
+      }
+    );
+    socket.on('leave-project-chat', (input: { projectId?: unknown }) => {
+      if (typeof input?.projectId === 'string')
+        void socket.leave(`project-chat:${input.projectId}`);
+    });
     socket.on(
       'join-room',
       async (

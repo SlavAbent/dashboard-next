@@ -1,8 +1,9 @@
-import { ChatBoard } from '@dashboard/chat';
 import { getChatPermissions, getChatRooms } from '@dashboard/chat/server';
 import { redirect } from 'next/navigation';
 
 import { auth } from '@/auth';
+
+import { ChatBoardWithNotifications } from './chatBoardWithNotifications';
 
 type ChatProps = {
   searchParams: Promise<{ messageId?: string; roomId?: string }>;
@@ -25,7 +26,7 @@ export default async function Chat({ searchParams }: ChatProps) {
     .filter(Boolean);
 
   return (
-    <ChatBoard
+    <ChatBoardWithNotifications
       messageId={messageId}
       initialRoomId={roomId}
       initialRooms={rooms}

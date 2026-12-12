@@ -1,9 +1,16 @@
 import '@testing-library/jest-dom';
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
+import { deleteChatRoom, reviewChatRoom } from './api';
 import { useMessageStore } from './store';
 import { ChatBoard } from './ui/ChatBoard';
+
+jest.mock('./api', () => ({
+  ...jest.requireActual('./api'),
+  reviewChatRoom: jest.fn(),
+  deleteChatRoom: jest.fn(),
+}));
 
 jest.mock('./hooks', () => ({
   useChatRoomEvents: () => undefined,
@@ -18,6 +25,47 @@ describe('ChatBoard room access', () => {
 
   beforeEach(() => {
     useMessageStore.setState({ messages: [] });
+  });
+
+  it('shows a notification when room review fails', async () => {
+    jest.mocked(reviewChatRoom).mockRejectedValueOnce(new Error('Failed'));
+    const onReviewError = jest.fn();
+    render(
+      <ChatBoard
+        canApproveRooms
+        isChatAdmin
+        onReviewError={onReviewError}
+        initialRooms={[
+          {
+            id: 'pending',
+            name: 'Pending',
+            isPending: true,
+            isMember: false,
+            isOwner: false,
+          },
+        ]}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await waitFor(() => expect(onReviewError).toHaveBeenCalled());
+  });
+
+  it('confirms room deletion in the interface', async () => {
+    jest.mocked(deleteChatRoom).mockResolvedValueOnce(undefined);
+    render(
+      <ChatBoard
+        initialRooms={[
+          { id: 'room-1', name: 'Private', isMember: true, isOwner: true },
+        ]}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Delete room' }));
+    expect(
+      screen.getByRole('group', { name: 'Confirm room deletion' })
+    ).toBeVisible();
+    expect(deleteChatRoom).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }));
+    await waitFor(() => expect(deleteChatRoom).toHaveBeenCalledWith('room-1'));
   });
 
   it('shows a password input and hides messages for a locked room', () => {

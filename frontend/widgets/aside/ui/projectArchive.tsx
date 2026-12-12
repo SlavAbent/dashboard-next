@@ -12,6 +12,8 @@ import {
   DrawerTitle,
 } from '@/shared/components/drawer/drawer';
 
+import { ProjectArchiveConfirmation } from './projectArchiveConfirmation';
+
 type ArchivedProject = { id: string; name: string; archivedAt: string | null };
 
 export const ProjectArchive = ({
@@ -24,6 +26,7 @@ export const ProjectArchive = ({
   const [projects, setProjects] = useState<ArchivedProject[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -77,12 +80,6 @@ export const ProjectArchive = ({
   };
 
   const removePermanently = async (project: ArchivedProject) => {
-    if (
-      !window.confirm(
-        `Удалить проект «${project.name}» окончательно? Его задачи и другие данные будут удалены без возможности восстановления.`
-      )
-    )
-      return;
     setBusy(project.id);
     setError('');
     try {
@@ -92,6 +89,7 @@ export const ProjectArchive = ({
       );
       if (!response.ok) throw new Error('Не удалось удалить проект');
       setProjects((items) => items.filter((item) => item.id !== project.id));
+      setConfirming(null);
       window.dispatchEvent(new Event('projects:changed'));
       router.refresh();
     } catch (e) {
@@ -102,7 +100,12 @@ export const ProjectArchive = ({
   };
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    <Drawer
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) setConfirming(null);
+        onOpenChange(nextOpen);
+      }}>
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>Архив проектов</DrawerTitle>
@@ -126,27 +129,39 @@ export const ProjectArchive = ({
               {projects.map((project) => (
                 <li
                   key={project.id}
-                  className="flex items-center justify-between gap-3 rounded-sm border border-border p-3">
-                  <span className="min-w-0 truncate text-sm">
-                    {project.name}
-                  </span>
-                  <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
-                    <button
-                      type="button"
-                      className="rounded-sm px-2 py-1 text-xs font-medium hover:bg-muted disabled:opacity-40"
-                      disabled={busy !== null}
-                      onClick={() => void restore(project.id)}>
-                      Восстановить
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Удалить проект ${project.name}`}
-                      className="rounded-sm px-2 py-1 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:opacity-40"
-                      disabled={busy !== null}
-                      onClick={() => void removePermanently(project)}>
-                      Удалить
-                    </button>
-                  </div>
+                  className="rounded-sm border border-border p-3">
+                  {confirming === project.id ? (
+                    <ProjectArchiveConfirmation
+                      action="delete"
+                      name={project.name}
+                      busy={busy !== null}
+                      onCancel={() => setConfirming(null)}
+                      onConfirm={() => void removePermanently(project)}
+                    />
+                  ) : (
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="min-w-0 truncate text-sm">
+                        {project.name}
+                      </span>
+                      <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          className="rounded-sm px-2 py-1 text-xs font-medium hover:bg-muted disabled:opacity-40"
+                          disabled={busy !== null}
+                          onClick={() => void restore(project.id)}>
+                          Восстановить
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Удалить проект ${project.name}`}
+                          className="rounded-sm px-2 py-1 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:opacity-40"
+                          disabled={busy !== null}
+                          onClick={() => setConfirming(project.id)}>
+                          Удалить
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

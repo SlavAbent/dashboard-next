@@ -61,5 +61,5 @@ export const useBoardModalStore = create<ModalStore>((set) => ({
       initialFolderDate: null,
     }),
 
-  closeModal: () => set(initialState),
+  closeModal: () => set((state) => ({ ...initialState, mode: state.mode })),
 }));

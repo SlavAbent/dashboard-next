@@ -16,6 +16,7 @@ type ChatBoardProps = {
   initialRooms: ChatRoom[];
   isChatAdmin?: boolean;
   canApproveRooms?: boolean;
+  onReviewError?: () => void;
 };
 
 export const ChatBoard = ({
@@ -25,8 +26,10 @@ export const ChatBoard = ({
   initialRooms,
   isChatAdmin = initialRooms.some((room) => room.isChatAdmin),
   canApproveRooms = isChatAdmin,
+  onReviewError,
 }: ChatBoardProps) => {
   const [rooms, setRooms] = useState(initialRooms);
+  const [reviewError, setReviewError] = useState('');
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(() => {
     const requestedRoom = initialRooms.find(
       (room) => room.id === initialRoomId
@@ -138,6 +141,7 @@ export const ChatBoard = ({
     [handleRoomDeleted]
   );
   const handleReview = async (roomId: string, approved: boolean) => {
+    setReviewError('');
     try {
       await reviewChatRoom(roomId, approved);
       if (!approved) {
@@ -150,7 +154,8 @@ export const ChatBoard = ({
         );
       }
     } catch {
-      window.alert('Could not review this room request.');
+      if (onReviewError) onReviewError();
+      else setReviewError('Could not review this room request.');
     }
   };
 
@@ -170,6 +175,12 @@ export const ChatBoard = ({
             Messages are visible only to room members.
           </p>
         </div>
+
+        {reviewError && (
+          <p role="alert" className="text-xs text-destructive">
+            {reviewError}
+          </p>
+        )}
 
         <div className="flex min-h-0 gap-1.5 overflow-x-auto md:flex-1 md:flex-col md:gap-2 md:overflow-y-auto">
           {rooms.map((room) =>

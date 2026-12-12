@@ -1,6 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+jest.mock('@/shared/ui/index', () => ({
+  Button: jest.requireActual('@/shared/components/button/button').Button,
+}));
+
 const mockRefresh = jest.fn();
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: mockRefresh }),
@@ -39,10 +43,6 @@ it('restores a project and notifies the project list', async () => {
 
 it('deletes an archived project only after confirmation', async () => {
   const user = userEvent.setup();
-  const confirm = jest
-    .spyOn(window, 'confirm')
-    .mockReturnValueOnce(false)
-    .mockReturnValueOnce(true);
   global.fetch = jest
     .fn()
     .mockImplementation(async (_url: string, init?: RequestInit) => ({
@@ -62,8 +62,15 @@ it('deletes an archived project only after confirmation', async () => {
       '/api/v1/projects/p1/permanent',
       { method: 'DELETE' }
     );
+    expect(
+      screen.getByRole('group', { name: 'Подтверждение удаления' })
+    ).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Отмена' }));
     await user.click(
       screen.getByRole('button', { name: 'Удалить проект Проект А' })
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Удалить окончательно' })
     );
     await waitFor(() =>
       expect(screen.queryByText('Проект А')).not.toBeInTheDocument()
@@ -72,6 +79,6 @@ it('deletes an archived project only after confirmation', async () => {
       method: 'DELETE',
     });
   } finally {
-    confirm.mockRestore();
+    jest.restoreAllMocks();
   }
 });
