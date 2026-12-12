@@ -58,7 +58,7 @@ export const CalendarToolbar = ({ columns, folders }: CalendarToolbarProps) => {
       label: 'Hide completed',
       clear: () => setFilters({ hideCompleted: false }),
     },
-  ].filter((filter) => filter !== false);
+  ].filter(Boolean);
 
   return (
     <div className="mb-3 flex min-w-0 flex-nowrap items-center gap-2 overflow-x-auto pb-1">
