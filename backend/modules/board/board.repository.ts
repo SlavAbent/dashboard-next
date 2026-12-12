@@ -18,9 +18,19 @@ const boardInclude = {
 } as const;
 
 export class BoardRepository {
+  private readonly projectId: string | null;
+
+  constructor(projectId: string | null = null) {
+    this.projectId = projectId;
+  }
+
   async findSnapshot(userId: string): Promise<BoardSnapshot | null> {
-    const board = await prisma.board.findUnique({
-      where: { userId },
+    const board = await prisma.board.findFirst({
+      where: {
+        userId,
+        projectId: this.projectId,
+        ...(this.projectId ? { project: { archivedAt: null } } : {}),
+      },
       include: boardInclude,
     });
 
@@ -44,7 +54,15 @@ export class BoardRepository {
 
   async createDefaultBoard(userId: string): Promise<void> {
     await prisma.$transaction(async (tx) => {
-      const board = await tx.board.create({ data: { userId } });
+      if (this.projectId) {
+        const project = await tx.project.findFirst({
+          where: { id: this.projectId, ownerId: userId, archivedAt: null },
+        });
+        if (!project) throw new Error('Project is unavailable');
+      }
+      const board = await tx.board.create({
+        data: { userId, projectId: this.projectId },
+      });
       const columns = new Map<string, string>();
       const folders = new Map<string, string>();
 
@@ -61,7 +79,7 @@ export class BoardRepository {
         columns.set(column.id, created.id);
       }
 
-      for (const folder of boardTemplate.folders) {
+      for (const folder of this.projectId ? [] : boardTemplate.folders) {
         const columnId = columns.get(folder.columnId);
         if (!columnId)
           throw new Error(`Unknown template column: ${folder.columnId}`);
@@ -78,7 +96,7 @@ export class BoardRepository {
         folders.set(folder.templateId, created.id);
       }
 
-      for (const task of boardTemplate.tasks) {
+      for (const task of this.projectId ? [] : boardTemplate.tasks) {
         const taskFolderId = folders.get(task.folderTemplateId);
         if (!taskFolderId)
           throw new Error(`Unknown template folder: ${task.folderTemplateId}`);

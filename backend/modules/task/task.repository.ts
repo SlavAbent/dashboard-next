@@ -9,6 +9,12 @@ import type {
 } from './task.types.ts';
 
 export class TaskRepository {
+  private readonly projectId: string | null;
+
+  constructor(projectId: string | null = null) {
+    this.projectId = projectId;
+  }
+
   async hasDuplicateName(
     userId: string,
     text: string,
@@ -17,7 +23,15 @@ export class TaskRepository {
     const task = await prisma.task.findFirst({
       where: {
         text: { equals: text.trim(), mode: 'insensitive' },
-        taskFolder: { column: { board: { userId } } },
+        taskFolder: {
+          column: {
+            board: {
+              userId,
+              projectId: this.projectId,
+              ...(this.projectId ? { project: { archivedAt: null } } : {}),
+            },
+          },
+        },
         ...(excludeId ? { id: { not: excludeId } } : {}),
       },
       select: { id: true },
@@ -55,7 +69,18 @@ export class TaskRepository {
     }
 
     const result = await prisma.task.updateMany({
-      where: { id, taskFolder: { column: { board: { userId } } } },
+      where: {
+        id,
+        taskFolder: {
+          column: {
+            board: {
+              userId,
+              projectId: this.projectId,
+              ...(this.projectId ? { project: { archivedAt: null } } : {}),
+            },
+          },
+        },
+      },
       data: {
         ...input,
         startDate: toDatabaseDate(input.startDate),
@@ -75,7 +100,18 @@ export class TaskRepository {
     if (!target) return null;
 
     const result = await prisma.task.updateMany({
-      where: { id, taskFolder: { column: { board: { userId } } } },
+      where: {
+        id,
+        taskFolder: {
+          column: {
+            board: {
+              userId,
+              projectId: this.projectId,
+              ...(this.projectId ? { project: { archivedAt: null } } : {}),
+            },
+          },
+        },
+      },
       data: input,
     });
     return result.count ? this.findById(userId, id) : null;
@@ -83,21 +119,52 @@ export class TaskRepository {
 
   async delete(userId: string, id: string): Promise<boolean> {
     const result = await prisma.task.deleteMany({
-      where: { id, taskFolder: { column: { board: { userId } } } },
+      where: {
+        id,
+        taskFolder: {
+          column: {
+            board: {
+              userId,
+              projectId: this.projectId,
+              ...(this.projectId ? { project: { archivedAt: null } } : {}),
+            },
+          },
+        },
+      },
     });
     return result.count > 0;
   }
 
   private findOwnedFolder(userId: string, id: string) {
     return prisma.taskFolder.findFirst({
-      where: { id, column: { board: { userId } } },
+      where: {
+        id,
+        column: {
+          board: {
+            userId,
+            projectId: this.projectId,
+            ...(this.projectId ? { project: { archivedAt: null } } : {}),
+          },
+        },
+      },
       select: { id: true },
     });
   }
 
   private async findById(userId: string, id: string): Promise<TaskDto | null> {
     const task = await prisma.task.findFirst({
-      where: { id, taskFolder: { column: { board: { userId } } } },
+      where: {
+        id,
+        taskFolder: {
+          column: {
+            board: {
+              userId,
+              projectId: this.projectId,
+              ...(this.projectId ? { project: { archivedAt: null } } : {}),
+            },
+          },
+        },
+      },
     });
     return task ? toTaskDto(task) : null;
   }

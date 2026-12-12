@@ -10,6 +10,7 @@ A personal productivity dashboard for organizing tasks and folders, planning wit
 - Add dashboard widgets for clocks, Pomodoro, tasks, weather, and chat.
 - Search for weather by location and view the current forecast.
 - Use private chat rooms with password-protected access.
+- Organize work into up to five active projects with separate tasks and calendars.
 - Choose a light, dark, or device theme.
 
 ## Tech stack
@@ -68,6 +69,10 @@ The pnpm dev script starts the PostgreSQL container, generates the Prisma client
 The database data is stored in a Docker volume and persists when the container is stopped. Stop PostgreSQL with:
 
 pnpm db:stop
+
+Archived projects can be restored for 30 days. The configured Vercel cron runs daily and deletes expired projects and their data. Set a random `CRON_SECRET` in the deployment environment; the cleanup endpoint rejects requests when the secret is missing or incorrect. Other deployments need a scheduler that sends a GET request to `/api/v1/cron/cleanup-projects` with `Authorization: Bearer <CRON_SECRET>`.
+
+The legacy board cleanup script is restricted to local databases and deletes all boards that are not attached to projects, including their tasks and folders. Run `node backend/scripts/delete-legacy-boards.ts --confirm` only when that deletion is intended. Production data deletion requires a separately approved procedure.
 
 If you use Colima, start it before pnpm dev and select its Docker context when needed:
 

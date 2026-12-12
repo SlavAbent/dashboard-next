@@ -36,7 +36,13 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
   const activeFilterId = useViewStore((state) => state.activeFilterId);
   const setActiveFilterId = useViewStore((state) => state.setActiveFilterId);
 
-  const pageKey = routeToKeyMap[pathname];
+  const projectPage = pathname.match(
+    /^\/projects\/[^/]+\/(tasks|calendar)$/
+  )?.[1];
+  const pageKey =
+    projectPage === 'tasks' || projectPage === 'calendar'
+      ? projectPage
+      : routeToKeyMap[pathname];
   const currentPage = navigation.menu.find((item: NavigationMenuItem) => {
     return item.slug === pageKey;
   });
@@ -50,7 +56,7 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
     pageKey === RouteKey.HOME || pageKey === RouteKey.DASHBOARD;
   const showCalendarNavigation = pageKey === RouteKey.CALENDAR;
   const showAddWidgets = pageKey === RouteKey.DASHBOARD;
-  const showChatRoomCreate = pageKey === RouteKey.CHAT;
+  const showChatRoomCreate = pageKey === RouteKey.CHAT && !projectPage;
 
   const handleFilterClick = (id: string, name: BoardViewMode) => {
     setActiveFilterId(id);
@@ -75,21 +81,19 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
       md:px-8
       md:py-0
     `}>
-      {showProfileDropdown && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Toggle navigation"
-          onClick={toggleNavigation}
-          className="size-11 shrink-0 lg:hidden">
-          <span className="flex flex-col gap-1" aria-hidden="true">
-            <span className="h-0.5 w-5 rounded-full bg-foreground" />
-            <span className="h-0.5 w-5 rounded-full bg-foreground" />
-            <span className="h-0.5 w-5 rounded-full bg-foreground" />
-          </span>
-        </Button>
-      )}
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="Toggle navigation"
+        onClick={toggleNavigation}
+        className="size-11 shrink-0 lg:hidden">
+        <span className="flex flex-col gap-1" aria-hidden="true">
+          <span className="h-0.5 w-5 rounded-full bg-foreground" />
+          <span className="h-0.5 w-5 rounded-full bg-foreground" />
+          <span className="h-0.5 w-5 rounded-full bg-foreground" />
+        </span>
+      </Button>
       {showCalendarNavigation ? (
         <div className="flex w-full min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-6">
           <div className="flex min-w-0 items-baseline gap-3">

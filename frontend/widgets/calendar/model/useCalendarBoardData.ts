@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 
 import { useBoardStore } from '@/entities/board';
 import { useCalendarStore } from '@/entities/calendar';
@@ -34,7 +34,7 @@ export const useCalendarBoardData = ({
   const storeColumns = useBoardStore((state) => state.columns);
   const setBoardData = useBoardStore((state) => state.setBoardData);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (hydratedRef.current) return;
 
     setBoardData(tasks, columns, folders);

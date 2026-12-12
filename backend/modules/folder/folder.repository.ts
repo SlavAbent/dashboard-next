@@ -9,6 +9,12 @@ import type {
 } from './folder.types.ts';
 
 export class FolderRepository {
+  private readonly projectId: string | null;
+
+  constructor(projectId: string | null = null) {
+    this.projectId = projectId;
+  }
+
   async create(
     userId: string,
     input: CreateFolderInput
@@ -35,7 +41,16 @@ export class FolderRepository {
     input: UpdateFolderInput
   ): Promise<FolderDto | null> {
     const result = await prisma.taskFolder.updateMany({
-      where: { id, column: { board: { userId } } },
+      where: {
+        id,
+        column: {
+          board: {
+            userId,
+            projectId: this.projectId,
+            ...(this.projectId ? { project: { archivedAt: null } } : {}),
+          },
+        },
+      },
       data: {
         ...input,
         startDate: toDatabaseDate(input.startDate),
@@ -55,7 +70,16 @@ export class FolderRepository {
     if (!target) return null;
 
     const result = await prisma.taskFolder.updateMany({
-      where: { id, column: { board: { userId } } },
+      where: {
+        id,
+        column: {
+          board: {
+            userId,
+            projectId: this.projectId,
+            ...(this.projectId ? { project: { archivedAt: null } } : {}),
+          },
+        },
+      },
       data: {
         columnId: target.id,
         ...(input.order === undefined ? {} : { order: input.order }),
@@ -66,13 +90,31 @@ export class FolderRepository {
 
   async delete(userId: string, id: string): Promise<boolean> {
     const result = await prisma.taskFolder.deleteMany({
-      where: { id, column: { board: { userId } } },
+      where: {
+        id,
+        column: {
+          board: {
+            userId,
+            projectId: this.projectId,
+            ...(this.projectId ? { project: { archivedAt: null } } : {}),
+          },
+        },
+      },
     });
     return result.count > 0;
   }
 
   private findOwnedColumn(userId: string, key: string) {
-    return prisma.boardColumn.findFirst({ where: { key, board: { userId } } });
+    return prisma.boardColumn.findFirst({
+      where: {
+        key,
+        board: {
+          userId,
+          projectId: this.projectId,
+          ...(this.projectId ? { project: { archivedAt: null } } : {}),
+        },
+      },
+    });
   }
 
   private async findById(
@@ -80,7 +122,16 @@ export class FolderRepository {
     id: string
   ): Promise<FolderDto | null> {
     const folder = await prisma.taskFolder.findFirst({
-      where: { id, column: { board: { userId } } },
+      where: {
+        id,
+        column: {
+          board: {
+            userId,
+            projectId: this.projectId,
+            ...(this.projectId ? { project: { archivedAt: null } } : {}),
+          },
+        },
+      },
       include: { column: { select: { key: true } } },
     });
     return folder ? toFolderDto(folder, folder.column.key) : null;

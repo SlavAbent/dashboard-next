@@ -1,6 +1,7 @@
 import { tw } from '@dashboard/tailwind';
 import { TypographySmall } from '@dashboard/ui';
 import cn from 'clsx';
+import { usePathname } from 'next/navigation';
 import React, { useMemo } from 'react';
 
 import { useBoardStore } from '@/entities/board';
@@ -13,6 +14,9 @@ type SearchDropdownProps = {
 export const SearchDropdown = ({ search }: SearchDropdownProps) => {
   const tasks = useBoardStore((state) => state.tasks);
   const folders = useBoardStore((state) => state.taskFolders);
+  const pathname = usePathname();
+  const projectId = pathname.match(/^\/projects\/([^/]+)\//)?.[1];
+  const tasksPath = projectId ? `/projects/${projectId}/tasks` : '/tasks';
 
   const resultDataSearch = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -60,7 +64,7 @@ export const SearchDropdown = ({ search }: SearchDropdownProps) => {
         resultData={resultDataSearch.folders}
         getId={(folder) => folder.id}
         getLabel={(folder) => folder.title}
-        getHref={(id) => `/tasks?folderId=${encodeURIComponent(id)}`}
+        getHref={(id) => `${tasksPath}?folderId=${encodeURIComponent(id)}`}
       />
       <SearchFolder
         title="Tasks"
@@ -68,7 +72,7 @@ export const SearchDropdown = ({ search }: SearchDropdownProps) => {
         resultData={resultDataSearch.tasks}
         getId={(task) => task.id}
         getLabel={(task) => task.text}
-        getHref={(id) => `/tasks?taskId=${encodeURIComponent(id)}`}
+        getHref={(id) => `${tasksPath}?taskId=${encodeURIComponent(id)}`}
       />
 
       {resultDataSearch.folders.length === 0 &&

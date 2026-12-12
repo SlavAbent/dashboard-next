@@ -64,6 +64,7 @@ type BoardStore = {
 const reorderQueues = new Map<string, Promise<void>>();
 const reorderVersions = new Map<string, number>();
 const persistedFolders = new Map<string, TaskFolder>();
+let boardEpoch = 0;
 
 export const useBoardStore = create<BoardStore>((set, get) => ({
   tasks: [],
@@ -72,7 +73,10 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   closedColumns: [],
 
   addTask: async (task) => {
+    const epoch = boardEpoch;
     const createdTask = await createTask(task);
+
+    if (epoch !== boardEpoch) return;
 
     set((state) => ({
       tasks: [...state.tasks, createdTask],
@@ -80,7 +84,10 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   },
 
   editTask: async (id, data) => {
+    const epoch = boardEpoch;
     const updatedTask = await updateTask(id, data);
+
+    if (epoch !== boardEpoch) return;
 
     set((state) => ({
       tasks: state.tasks.map((task) => (task.id === id ? updatedTask : task)),
@@ -88,6 +95,7 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   },
 
   toggleTask: async (id) => {
+    const epoch = boardEpoch;
     const task = get().tasks.find((item) => item.id === id);
 
     if (!task) return;
@@ -103,6 +111,7 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
         completed: !task.completed,
       });
     } catch (error) {
+      if (epoch !== boardEpoch) throw error;
       set((state) => ({
         tasks: state.tasks.map((item) => (item.id === id ? task : item)),
       }));
@@ -111,7 +120,10 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   },
 
   removeTask: async (id) => {
+    const epoch = boardEpoch;
     await deleteTask(id);
+
+    if (epoch !== boardEpoch) return;
 
     set((state) => ({
       tasks: state.tasks.filter((task) => task.id !== id),
@@ -119,6 +131,7 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   },
 
   setBoardData: (tasks, columns, folders) => {
+    boardEpoch += 1;
     set({
       tasks,
       columns,
@@ -127,9 +140,12 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   },
 
   moveFolder: async (id, currentColumn) => {
+    const epoch = boardEpoch;
     const nextColumn = getNextColumn(currentColumn);
 
     const updatedFolder = await updateFolders(id, { columnId: nextColumn });
+
+    if (epoch !== boardEpoch) return;
 
     set((state) => ({
       taskFolders: state.taskFolders.map((folder) =>
@@ -139,6 +155,7 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   },
 
   updateFolder: async (id, data) => {
+    const epoch = boardEpoch;
     const currentFolder = get().taskFolders.find((folder) => folder.id === id);
     const { columnId, ...details } = data;
     let updatedFolder = currentFolder;
@@ -151,7 +168,7 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
       updatedFolder = await updateFolders(id, { columnId });
     }
 
-    if (!updatedFolder) return;
+    if (!updatedFolder || epoch !== boardEpoch) return;
 
     set((state) => ({
       taskFolders: state.taskFolders.map((folder) =>
@@ -161,6 +178,7 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   },
 
   reorderFolder: async (id, data) => {
+    const epoch = boardEpoch;
     const previousFolder = get().taskFolders.find((folder) => folder.id === id);
 
     if (!previousFolder) return;
@@ -195,7 +213,11 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
     } catch (error) {
       const persistedFolder = persistedFolders.get(id);
 
-      if (persistedFolder && reorderVersions.get(id) === version) {
+      if (
+        epoch === boardEpoch &&
+        persistedFolder &&
+        reorderVersions.get(id) === version
+      ) {
         set((state) => ({
           taskFolders: state.taskFolders.map((folder) =>
             folder.id === id ? persistedFolder : folder
@@ -214,7 +236,10 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   },
 
   addFolder: async (folder) => {
+    const epoch = boardEpoch;
     const createdFolder = await createFolderTask(folder);
+
+    if (epoch !== boardEpoch) return createdFolder;
 
     set((state) => ({
       taskFolders: [...state.taskFolders, createdFolder],
@@ -224,7 +249,10 @@ export const useBoardStore = create<BoardStore>((set, get) => ({
   },
 
   removeFolder: async (id) => {
+    const epoch = boardEpoch;
     await deleteFolder(id);
+
+    if (epoch !== boardEpoch) return;
 
     set((state) => ({
       taskFolders: state.taskFolders.filter((folder) => folder.id !== id),

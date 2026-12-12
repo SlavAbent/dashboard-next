@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import { useBoardStore } from '@/entities/board/model/useData.store';
 import { useScrollHighlight } from '@/shared/hooks/useScrollHighlight';
@@ -19,7 +19,7 @@ const BoardHydrator = ({
   const toggleColumn = useBoardStore((state) => state.toggleColumn);
   const closedColumns = useBoardStore((state) => state.closedColumns);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (hydratedRef.current) return;
 
     setBoardData(tasks, columns, folders);

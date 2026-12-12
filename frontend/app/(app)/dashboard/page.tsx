@@ -1,7 +1,9 @@
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { auth } from '@/auth';
+import { getBoard } from '@/entities/board/api/getBoard';
 import {
   dashboardWidgetCatalog,
   type DashboardWidgetId,
@@ -19,6 +21,7 @@ import {
   TaskProgressCard,
   WeatherCard,
 } from '@/widgets/dashboard';
+import { DashboardBoardSync } from '@/widgets/dashboard/ui/dashboardBoardSync';
 
 export default async function Dashboard() {
   const session = await auth();
@@ -26,6 +29,8 @@ export default async function Dashboard() {
   if (!session) {
     redirect('/login');
   }
+  const projectId = (await cookies()).get('dashboard_project')?.value;
+  const board = await getBoard();
 
   const widgetContent: Record<DashboardWidgetId, ReactNode> = {
     clock: <ClockCard />,
@@ -48,5 +53,15 @@ export default async function Dashboard() {
     ({ id, size }) => ({ id, size, content: widgetContent[id] })
   );
 
-  return <DashboardGrid widgets={widgets} />;
+  return (
+    <>
+      <DashboardBoardSync key={projectId ?? 'none'} {...board} />
+      {!projectId && (
+        <p className="px-4 pt-4 text-sm text-muted-foreground">
+          Выберите проект в боковом меню, чтобы увидеть его задачи.
+        </p>
+      )}
+      <DashboardGrid widgets={widgets} />
+    </>
+  );
 }

@@ -25,12 +25,14 @@ type ThemeSwitchProps = {
   user?: ThemeSwitchUser;
   onLogout?: () => void;
   showUserName?: boolean;
+  children?: React.ReactNode;
 };
 
 export const ThemeSwitch = ({
   user,
   onLogout,
   showUserName = false,
+  children,
 }: ThemeSwitchProps) => {
   const theme = useThemeStore((state) => state.theme);
   const setTheme = useThemeStore((state) => state.setTheme);
@@ -58,7 +60,7 @@ export const ThemeSwitch = ({
         className={cn(
           'interactive-hover inline-flex h-10 w-full items-center overflow-hidden p-1',
           'rounded-md transition-[background-color,box-shadow] outline-none',
-          'focus-visible:ring-ring focus-visible:ring-2'
+          'focus-visible:ring-2 focus-visible:ring-ring'
         )}>
         <ThemeSwitchTriggerUser user={user} showUserName={showUserName} />
       </DropdownMenuTrigger>
@@ -73,6 +75,13 @@ export const ThemeSwitch = ({
 
         <AppearanceThemeSelector theme={theme} onSelect={selectTheme} />
         <ColorThemeSelector theme={theme} onSelect={selectTheme} />
+
+        {children && (
+          <>
+            <DropdownMenuSeparator className="my-2" />
+            {children}
+          </>
+        )}
 
         {user && onLogout && (
           <>

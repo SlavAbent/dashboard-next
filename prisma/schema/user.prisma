@@ -12,5 +12,10 @@ model User {
   messages            Message[]
   createdChatRooms    ChatRoom[]       @relation("ChatRoomCreator")
   chatRoomMemberships ChatRoomMember[]
-  board               Board?
+  boards              Board[]
+  ownedProjects       Project[]        @relation("ProjectOwner")
+  projectMembers      ProjectMember[]
+  projectMessages     ProjectMessage[]
+  createdProjectChatGroups ProjectChatGroup[] @relation("ProjectGroupCreator")
+  projectChatGroupMemberships ProjectChatGroupMember[]
 }
