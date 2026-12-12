@@ -27,6 +27,7 @@ export type ChatRoom = {
 export type ChatRoomSummary = Pick<ChatRoom, 'id' | 'name'>;
 
 export type ChatEvent =
+  | { type: 'project-chat-changed'; projectId: string }
   | { type: 'message-created'; message: ChatMessage }
   | { type: 'message-updated'; message: ChatMessage }
   | { type: 'message-deleted'; roomId: string; messageId: string }

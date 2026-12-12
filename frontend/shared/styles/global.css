@@ -2,10 +2,10 @@
 @import 'tw-animate-css';
 @import 'react-day-picker/style.css';
 
-@source '../../../packages';
-
 @import './theme.css';
 @import './semantic.css';
+
+@source '../../../packages';
 
 @theme {
   --font-geist-sans: sans-serif;

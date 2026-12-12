@@ -4,6 +4,7 @@ import { CreateRoomDropdown } from '@dashboard/chat';
 import { tw } from '@dashboard/tailwind';
 import { Button, TypographyH3 } from '@dashboard/ui';
 import cn from 'clsx';
+import { Plus } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import React from 'react';
 
@@ -37,10 +38,12 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
   const setActiveFilterId = useViewStore((state) => state.setActiveFilterId);
 
   const projectPage = pathname.match(
-    /^\/projects\/[^/]+\/(tasks|calendar)$/
+    /^\/projects\/[^/]+\/(tasks|calendar|chat)$/
   )?.[1];
   const pageKey =
-    projectPage === 'tasks' || projectPage === 'calendar'
+    projectPage === 'tasks' ||
+    projectPage === 'calendar' ||
+    projectPage === 'chat'
       ? projectPage
       : routeToKeyMap[pathname];
   const currentPage = navigation.menu.find((item: NavigationMenuItem) => {
@@ -81,19 +84,21 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
       md:px-8
       md:py-0
     `}>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-label="Toggle navigation"
-        onClick={toggleNavigation}
-        className="size-11 shrink-0 lg:hidden">
-        <span className="flex flex-col gap-1" aria-hidden="true">
-          <span className="h-0.5 w-5 rounded-full bg-foreground" />
-          <span className="h-0.5 w-5 rounded-full bg-foreground" />
-          <span className="h-0.5 w-5 rounded-full bg-foreground" />
-        </span>
-      </Button>
+      {pageKey !== RouteKey.CHAT && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Toggle navigation"
+          onClick={toggleNavigation}
+          className="size-11 shrink-0 lg:hidden">
+          <span className="flex flex-col gap-1" aria-hidden="true">
+            <span className="h-0.5 w-5 rounded-full bg-foreground" />
+            <span className="h-0.5 w-5 rounded-full bg-foreground" />
+            <span className="h-0.5 w-5 rounded-full bg-foreground" />
+          </span>
+        </Button>
+      )}
       {showCalendarNavigation ? (
         <div className="flex w-full min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-6">
           <div className="flex min-w-0 items-baseline gap-3">
@@ -133,12 +138,23 @@ const SubHeaderCreate = ({ navigation }: SubHeaderCreateType) => {
           </div>
         </div>
       )}
-      {hasFilters && !showChatRoomCreate && (
+      {hasFilters && pageKey !== RouteKey.CHAT && (
         <div className="w-full overflow-x-auto md:w-auto">
           <TaskFilters />
         </div>
       )}
       {showChatRoomCreate && <CreateRoomDropdown />}
+      {projectPage === 'chat' && (
+        <button
+          type="button"
+          aria-label="Create room"
+          className="button inline-flex h-10 cursor-pointer items-center gap-2 rounded-sm border border-border px-3 text-sm font-medium hover:bg-muted"
+          onClick={() =>
+            window.dispatchEvent(new Event('project-chat:create-room'))
+          }>
+          <Plus size={16} aria-hidden="true" /> Create room
+        </button>
+      )}
       {showAddWidgets && (
         <div className="flex shrink-0 items-center gap-2">
           <DashboardLockButton />

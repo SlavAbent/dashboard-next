@@ -59,7 +59,7 @@ export const createApp = ({
   );
   app.use('/api/v1/board', boardRouter);
   app.use('/api/v1/chat', resolvedChatRouter);
-  app.use('/api/v1/projects', createProjectRouter());
+  app.use('/api/v1/projects', createProjectRouter(chatEvents, isChatAdmin));
   app.use(errorHandler);
 
   return app;

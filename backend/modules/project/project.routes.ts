@@ -9,6 +9,8 @@ import { BoardController } from '../board/board.controller.ts';
 import { BoardRepository } from '../board/board.repository.ts';
 import { createBoardRouter } from '../board/board.routes.ts';
 import { BoardService } from '../board/board.service.ts';
+import type { ChatAdminResolver } from '../chat/chat.admin.ts';
+import type { ChatEventBus } from '../chat/chat.events.ts';
 import { FolderController } from '../folder/folder.controller.ts';
 import { FolderRepository } from '../folder/folder.repository.ts';
 import { createFolderRouter } from '../folder/folder.routes.ts';
@@ -17,6 +19,7 @@ import { TaskController } from '../task/task.controller.ts';
 import { TaskRepository } from '../task/task.repository.ts';
 import { createTaskRouter } from '../task/task.routes.ts';
 import { TaskService } from '../task/task.service.ts';
+import { createProjectChatRouter } from './project-chat.routes.ts';
 
 const nameSchema = z
   .object({ name: z.string().trim().min(1).max(120) })
@@ -24,8 +27,13 @@ const nameSchema = z
 const idSchema = z.object({ id: z.string().min(1).max(128) });
 const ownerId = (req: Request) => (req as AuthenticatedRequest).user.id;
 
-export const createProjectRouter = () => {
+export const createProjectRouter = (
+  events?: ChatEventBus,
+  isChatAdmin?: ChatAdminResolver
+) => {
   const router = Router();
+
+  router.use('/:id/chat', createProjectChatRouter(events, isChatAdmin));
 
   router.use('/:id/board', async (req, res, next) => {
     try {
@@ -53,7 +61,19 @@ export const createProjectRouter = () => {
   router.get('/', async (req, res) => {
     const userId = ownerId(req);
     const projects = await prisma.project.findMany({
-      where: { ownerId: userId },
+      where: {
+        ...(isChatAdmin?.((req as AuthenticatedRequest).user)
+          ? { OR: [{ archivedAt: null }, { ownerId: userId }] }
+          : {
+              OR: [
+                { ownerId: userId },
+                {
+                  archivedAt: null,
+                  members: { some: { userId, status: 'ACCEPTED' } },
+                },
+              ],
+            }),
+      },
       orderBy: { createdAt: 'asc' },
     });
     res.json(
@@ -62,6 +82,57 @@ export const createProjectRouter = () => {
         isOwner: project.ownerId === userId,
       }))
     );
+  });
+
+  router.get('/invitations', async (req, res) => {
+    const invitations = await prisma.projectMember.findMany({
+      where: {
+        userId: ownerId(req),
+        status: 'PENDING',
+        project: { archivedAt: null },
+      },
+      select: { projectId: true, project: { select: { name: true } } },
+    });
+    res.json(invitations);
+  });
+
+  router.post('/:id/invitations', async (req, res) => {
+    const { id } = idSchema.parse(req.params);
+    const { email } = z
+      .object({ email: z.string().trim().email().max(254) })
+      .strict()
+      .parse(req.body);
+    const project = await prisma.project.findFirst({
+      where: { id, ownerId: ownerId(req), archivedAt: null },
+      select: { ownerId: true },
+    });
+    if (!project) throw notFound('Project');
+    const user = await prisma.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    if (!user || user.id === project.ownerId) throw notFound('User');
+    await prisma.projectMember.upsert({
+      where: { projectId_userId: { projectId: id, userId: user.id } },
+      create: { projectId: id, userId: user.id },
+      update: {},
+    });
+    res.sendStatus(204);
+  });
+
+  router.post('/:id/invitations/accept', async (req, res) => {
+    const { id } = idSchema.parse(req.params);
+    const result = await prisma.projectMember.updateMany({
+      where: {
+        projectId: id,
+        userId: ownerId(req),
+        status: 'PENDING',
+        project: { archivedAt: null },
+      },
+      data: { status: 'ACCEPTED' },
+    });
+    if (!result.count) throw notFound('Invitation');
+    res.sendStatus(204);
   });
 
   router.post('/', async (req, res) => {

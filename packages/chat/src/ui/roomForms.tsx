@@ -14,22 +14,36 @@ import { Button, Input, joinClasses } from './primitives';
 
 export const CreateRoomDropdown = () => {
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
 
   return (
     <div className="relative">
       <button
         type="button"
-        onClick={() => setOpen((current) => !current)}
-        aria-expanded={open}
+        onClick={() => {
+          if (open && !closing) setClosing(true);
+          else {
+            setClosing(false);
+            setOpen(true);
+          }
+        }}
+        aria-expanded={open && !closing}
         aria-label="Create room"
         className="button inline-flex h-10 cursor-pointer items-center gap-2 rounded-sm border border-border px-3 text-sm font-medium hover:bg-muted">
         <Plus size={16} aria-hidden="true" /> Create room
       </button>
       {open && (
-        <div className="absolute top-full right-0 z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] rounded-md border bg-popover p-3 text-popover-foreground shadow-md">
+        <div
+          className={`absolute top-full right-0 z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] rounded-md border bg-popover p-3 text-popover-foreground shadow-md duration-200 motion-reduce:duration-0 ${closing ? 'animate-out fade-out-0 zoom-out-95' : 'animate-in fade-in-0 zoom-in-95'}`}
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget && closing) {
+              setOpen(false);
+              setClosing(false);
+            }
+          }}>
           <CreateRoomForm
             onCreated={(room) => {
-              setOpen(room.isPending === true);
+              if (!room.isPending) setClosing(true);
               if (!room.isPending) {
                 window.dispatchEvent(
                   new CustomEvent('chat:room-created', { detail: room })
@@ -134,6 +148,7 @@ export const JoinRoomForm = ({
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -169,7 +184,6 @@ export const JoinRoomForm = ({
   };
 
   const handleDeleteRoom = async () => {
-    if (!window.confirm(`Delete “${room.name}” and all its messages?`)) return;
     setError('');
     setSubmitting(true);
     try {
@@ -221,12 +235,35 @@ export const JoinRoomForm = ({
             className="border border-border bg-transparent">
             Enter without password
           </Button>
-          <Button
-            onClick={() => void handleDeleteRoom()}
-            disabled={submitting}
-            className="text-destructive">
-            Delete room
-          </Button>
+          {confirmDelete && (
+            <div
+              role="group"
+              aria-label="Confirm room deletion"
+              className="flex flex-col gap-2 rounded-md border p-3 text-sm">
+              <span>Delete “{room.name}” and all its messages?</span>
+              <div className="flex gap-2">
+                <Button
+                  disabled={submitting}
+                  className="text-destructive"
+                  onClick={() => void handleDeleteRoom()}>
+                  Confirm delete
+                </Button>
+                <Button
+                  disabled={submitting}
+                  onClick={() => setConfirmDelete(false)}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+          {!confirmDelete && (
+            <Button
+              onClick={() => setConfirmDelete(true)}
+              disabled={submitting}
+              className="text-destructive">
+              Delete room
+            </Button>
+          )}
         </>
       )}
     </form>

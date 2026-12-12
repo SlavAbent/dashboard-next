@@ -23,7 +23,7 @@ export const BoardModals = ({ defaultNewFolderColumnId }: BoardModalsProps) => {
   const { isOpen, mode, closeModal } = useBoardModalStore();
   const resetSelectField = useSelectFieldStore((state) => state.reset);
 
-  if (!isOpen || !mode) return null;
+  if (!mode) return null;
 
   const config = MODAL_CONFIG[mode];
 
@@ -40,7 +40,7 @@ export const BoardModals = ({ defaultNewFolderColumnId }: BoardModalsProps) => {
         resetSelectField();
         closeModal();
       }}>
-      <DrawerContent>
+      <DrawerContent className="transition-[transform,opacity] data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:duration-0">
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
           <DrawerDescription>

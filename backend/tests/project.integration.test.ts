@@ -8,7 +8,7 @@ import nextEnv from '@next/env';
 nextEnv.loadEnvConfig(process.cwd());
 
 test(
-  'project boards are isolated and project chat endpoints are unavailable',
+  'project boards and chat are isolated',
   { skip: process.env.PROJECT_INTEGRATION !== '1' },
   async () => {
     const databaseUrl = process.env.DATABASE_URL;
@@ -23,6 +23,7 @@ test(
     const guestId = `project-test-${randomUUID()}`;
     const server = createServer(
       createApp({
+        isChatAdmin: (user) => user.id === ownerId,
         resolveSession: async (cookie) =>
           cookie === 'test=owner'
             ? { id: ownerId }
@@ -32,7 +33,10 @@ test(
       })
     );
     await prisma.user.createMany({
-      data: [{ id: ownerId }, { id: guestId }],
+      data: [
+        { id: ownerId },
+        { id: guestId, email: `${guestId}@example.invalid` },
+      ],
     });
     await new Promise<void>((resolve) =>
       server.listen(0, '127.0.0.1', resolve)
@@ -117,14 +121,168 @@ test(
       assert.equal(
         (
           await call(`/${project.id}/invitations`, 'POST', {
-            email: 'guest@example.invalid',
+            email: `${guestId}@example.invalid`,
           })
+        ).status,
+        204
+      );
+      assert.equal(
+        (await call(`/${project.id}/chat/rooms`, 'GET', undefined, true))
+          .status,
+        404
+      );
+      assert.equal(
+        (
+          await call(
+            `/${project.id}/invitations/accept`,
+            'POST',
+            undefined,
+            true
+          )
+        ).status,
+        204
+      );
+      const guestRoomResponse = await call(
+        `/${project.id}/chat/rooms`,
+        'POST',
+        { name: 'Guest room', password: 'guest-password' },
+        true
+      );
+      assert.equal(guestRoomResponse.status, 201);
+      const guestRoom = (await guestRoomResponse.json()) as { id: string };
+      const guestRoomPath = `/${project.id}/chat/rooms/${guestRoom.id}`;
+      const ownerRooms = (await (
+        await call(`/${project.id}/chat/rooms`)
+      ).json()) as {
+        id: string;
+        isMember: boolean;
+        canEnterWithoutPassword: boolean;
+      }[];
+      assert.equal(
+        ownerRooms.find((item) => item.id === guestRoom.id)?.isMember,
+        false
+      );
+      assert.equal(
+        ownerRooms.find((item) => item.id === guestRoom.id)
+          ?.canEnterWithoutPassword,
+        true
+      );
+      assert.equal((await call(`${guestRoomPath}/messages`)).status, 404);
+      assert.equal(
+        (
+          await call(
+            `/${other.id}/chat/rooms/${guestRoom.id}/join-as-admin`,
+            'POST'
+          )
         ).status,
         404
       );
+      assert.equal(
+        (await call(`${guestRoomPath}/join-as-admin`, 'POST')).status,
+        204
+      );
+      assert.equal((await call(`${guestRoomPath}/messages`)).status, 200);
+      assert.equal((await call(`${guestRoomPath}/messages`)).status, 200);
       assert.equal((await call(`/${project.id}/members`)).status, 404);
       assert.equal((await call(`/${project.id}/messages`)).status, 404);
       assert.equal((await call(`/${project.id}/groups`)).status, 404);
+      const roomResponse = await call(`/${project.id}/chat/rooms`, 'POST', {
+        name: 'Room',
+        password: 'secure-password',
+      });
+      assert.equal(roomResponse.status, 201);
+      const room = (await roomResponse.json()) as { id: string };
+      const roomsPath = `/${project.id}/chat/rooms/${room.id}`;
+      assert.equal(
+        (await call(`/${other.id}/chat/rooms/${room.id}/messages`)).status,
+        404
+      );
+      assert.equal(
+        (await call(`/${project.id}/chat/rooms`, 'GET', undefined, true))
+          .status,
+        200
+      );
+      assert.equal(
+        (await call(`${roomsPath}/messages`, 'GET', undefined, true)).status,
+        404
+      );
+      assert.equal(
+        (await call(`${roomsPath}/join-as-admin`, 'POST', undefined, true))
+          .status,
+        404
+      );
+      assert.equal(
+        (await call(`${roomsPath}/messages`, 'GET', undefined, true)).status,
+        404
+      );
+      assert.equal(
+        (
+          await call(
+            `${roomsPath}/join`,
+            'POST',
+            { password: 'wrong-password' },
+            true
+          )
+        ).status,
+        404
+      );
+      assert.equal(
+        (
+          await call(
+            `${roomsPath}/join`,
+            'POST',
+            { password: 'secure-password' },
+            true
+          )
+        ).status,
+        204
+      );
+      assert.equal(
+        (await call(`${roomsPath}/messages`, 'GET', undefined, true)).status,
+        200
+      );
+      assert.equal(
+        (await call(roomsPath, 'PATCH', { name: 'Forbidden' }, true)).status,
+        404
+      );
+      assert.equal(
+        (await call(roomsPath, 'PATCH', { name: 'Renamed' })).status,
+        204
+      );
+      const messageResponse = await call(`${roomsPath}/messages`, 'POST', {
+        text: 'Hello',
+      });
+      assert.equal(messageResponse.status, 201);
+      const message = (await messageResponse.json()) as { id: string };
+      assert.equal(
+        (
+          await call(`${roomsPath}/messages/${message.id}`, 'PATCH', {
+            text: 'Updated',
+          })
+        ).status,
+        204
+      );
+      const messages = (await (await call(`${roomsPath}/messages`)).json()) as {
+        text: string;
+      }[];
+      assert.equal(messages[0].text, 'Updated');
+      assert.equal(
+        (
+          await call(
+            `${roomsPath}/messages/${message.id}`,
+            'DELETE',
+            undefined,
+            true
+          )
+        ).status,
+        404
+      );
+      assert.equal(
+        (await call(`${roomsPath}/messages/${message.id}`, 'DELETE')).status,
+        204
+      );
+      assert.equal((await call(roomsPath, 'DELETE')).status, 204);
+
       assert.equal(
         (await call(`/${project.id}/permanent`, 'DELETE')).status,
         404

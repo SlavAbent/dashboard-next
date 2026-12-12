@@ -33,6 +33,7 @@ export const RoomMessages = ({
   const [sendError, setSendError] = useState('');
   const [roomActionError, setRoomActionError] = useState('');
   const [renaming, setRenaming] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [roomName, setRoomName] = useState(room.name);
   const allMessages = useMessageStore((state) => state.messages);
   const updateStoredMessage = useMessageStore((state) => state.updateMessage);
@@ -101,7 +102,6 @@ export const RoomMessages = ({
   };
 
   const handleDeleteRoom = async () => {
-    if (!window.confirm(`Delete “${room.name}” and all its messages?`)) return;
     setRoomActionError('');
     try {
       await deleteChatRoom(room.id);
@@ -147,7 +147,7 @@ export const RoomMessages = ({
                   Rename
                 </Button>
                 <Button
-                  onClick={() => void handleDeleteRoom()}
+                  onClick={() => setConfirmDelete(true)}
                   className="text-destructive">
                   Delete room
                 </Button>
@@ -159,6 +159,20 @@ export const RoomMessages = ({
         )}
       </header>
 
+      {confirmDelete && (
+        <div
+          role="group"
+          aria-label="Confirm room deletion"
+          className="flex flex-wrap items-center gap-2 rounded-md border p-3 text-sm">
+          <span>Delete “{room.name}” and all its messages?</span>
+          <Button
+            className="text-destructive"
+            onClick={() => void handleDeleteRoom()}>
+            Confirm delete
+          </Button>
+          <Button onClick={() => setConfirmDelete(false)}>Cancel</Button>
+        </div>
+      )}
       {roomActionError && (
         <p role="alert" className="text-xs text-destructive">
           {roomActionError}

@@ -7,7 +7,11 @@ jest.mock('next/navigation', () => ({
   usePathname: () => mockPathname,
   useRouter: () => ({ refresh: mockRefresh }),
 }));
-jest.mock('@/shared/ui/index', () => ({ SvgIcon: () => null }));
+jest.mock('@/shared/ui/index', () => ({
+  SvgIcon: () => null,
+  Button: jest.requireActual('@/shared/components/button/button').Button,
+  Input: jest.requireActual('@/shared/components/input/input').Input,
+}));
 
 import { useAsideStore } from '@/entities/aside/model/aside.store';
 import { ProjectsMenu } from '@/widgets/aside/ui/projectsMenu';
@@ -94,7 +98,10 @@ describe('ProjectsMenu', () => {
       'href',
       '/projects/p1/calendar'
     );
-    expect(screen.queryByRole('link', { name: 'Чат' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Чат' })).toHaveAttribute(
+      'href',
+      '/projects/p1/chat'
+    );
 
     await user.click(
       screen.getByRole('button', { name: 'Действия проекта Проект А' })
@@ -128,6 +135,68 @@ describe('ProjectsMenu', () => {
     expect(
       screen.getByRole('textbox', { name: 'Название проекта' })
     ).toHaveValue('');
+  });
+
+  it('invites a participant using the project menu form', async () => {
+    const user = userEvent.setup();
+    useAsideStore.setState({ collapsed: false });
+    render(<ProjectsMenu />);
+    await user.click(screen.getByRole('button', { name: 'Проекты' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Действия проекта Проект А' })
+    );
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Пригласить участника' })
+    );
+    await user.type(
+      screen.getByRole('textbox', { name: 'Email участника' }),
+      'person@example.com'
+    );
+    await user.click(screen.getByRole('button', { name: 'Пригласить' }));
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(
+        '/api/v1/projects/p1/invitations',
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify({ email: 'person@example.com' }),
+        })
+      )
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('textbox', { name: 'Email участника' })
+      ).not.toBeInTheDocument()
+    );
+  });
+
+  it('asks for confirmation before archiving a project', async () => {
+    const user = userEvent.setup();
+    useAsideStore.setState({ collapsed: false });
+    render(<ProjectsMenu />);
+    await user.click(screen.getByRole('button', { name: 'Проекты' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Действия проекта Проект А' })
+    );
+    await user.click(await screen.findByRole('menuitem', { name: 'В архив' }));
+    expect(
+      screen.getByRole('group', { name: 'Подтверждение архивации' })
+    ).toBeVisible();
+    expect(global.fetch).not.toHaveBeenCalledWith(
+      '/api/v1/projects/p1',
+      expect.objectContaining({ method: 'DELETE' })
+    );
+    await user.click(screen.getByRole('button', { name: 'Отмена' }));
+    expect(
+      screen.queryByRole('group', { name: 'Подтверждение архивации' })
+    ).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('menuitem', { name: 'В архив' }));
+    await user.click(screen.getByRole('button', { name: 'В архив' }));
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(
+        '/api/v1/projects/p1',
+        expect.objectContaining({ method: 'DELETE' })
+      )
+    );
   });
 
   it('creates and renames a project from the floating menus', async () => {

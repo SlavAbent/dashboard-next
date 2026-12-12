@@ -20,6 +20,12 @@ import {
   PopoverTrigger,
 } from '@/shared/components/popover/popover';
 
+import {
+  ProjectActionForm,
+  projectActionsPopupClass,
+} from './projectActionForm';
+import { ProjectArchiveConfirmation } from './projectArchiveConfirmation';
+
 type Project = {
   id: string;
   name: string;
@@ -27,8 +33,6 @@ type Project = {
   isOwner: boolean;
 };
 
-const fieldClass =
-  'h-8 w-full min-w-0 rounded-sm border border-border bg-background px-2 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring';
 const actionClass =
   'rounded-sm px-2 py-1 text-xs font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40';
 
@@ -57,6 +61,12 @@ export const ProjectsMenu = ({
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [name, setName] = useState('');
+  const [inviting, setInviting] = useState<string | null>(null);
+  const [archiving, setArchiving] = useState<string | null>(null);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [invitations, setInvitations] = useState<
+    { projectId: string; project: { name: string } }[]
+  >([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [projectMenu, setProjectMenu] = useState<string | null>(null);
@@ -67,6 +77,13 @@ export const ProjectsMenu = ({
     const response = await fetch('/api/v1/projects', { cache: 'no-store' });
     if (!response.ok) throw new Error('Не удалось загрузить проекты');
     setProjects(await response.json());
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/v1/projects/invitations')
+      .then((response) => (response.ok ? response.json() : []))
+      .then(setInvitations)
+      .catch(() => setError('Не удалось загрузить приглашения'));
   }, []);
 
   useEffect(() => {
@@ -114,9 +131,8 @@ export const ProjectsMenu = ({
       }
       await load();
       router.refresh();
-      setName('');
-      setEditing(null);
-      setShowForm(false);
+      if (editing === null && inviting === null && archiving === null)
+        setShowForm(false);
       setProjectMenu(null);
       return true;
     } catch (e) {
@@ -141,57 +157,27 @@ export const ProjectsMenu = ({
     onExpandedChange?.(open);
   };
   const projectForm = (
-    <form
-      className="flex w-full min-w-0 flex-col gap-2 p-1"
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape' && event.key !== 'Tab')
-          event.stopPropagation();
-      }}
-      onSubmit={(event) => {
-        event.preventDefault();
+    <ProjectActionForm
+      kind="project"
+      editing={editing !== null}
+      value={name}
+      busy={busy}
+      error={error}
+      onChange={setName}
+      onSubmit={() =>
         void change(
           editing
             ? `/api/v1/projects/${encodeURIComponent(editing)}`
             : '/api/v1/projects',
           editing ? 'PATCH' : 'POST',
           { name }
-        );
-      }}>
-      <label className="text-xs font-medium" htmlFor="project-name">
-        Название проекта
-      </label>
-      <input
-        id="project-name"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-        maxLength={120}
-        required
-        placeholder="Название проекта"
-        className={fieldClass}
-      />
-      {error && (
-        <p role="alert" className="text-xs text-destructive">
-          {error}
-        </p>
-      )}
-      <div className="flex gap-1">
-        <button
-          className={actionClass}
-          disabled={busy || !name.trim()}
-          type="submit">
-          Сохранить
-        </button>
-        <button
-          className={actionClass}
-          type="button"
-          onClick={() => {
-            setShowForm(false);
-            setProjectMenu(null);
-          }}>
-          Отмена
-        </button>
-      </div>
-    </form>
+        )
+      }
+      onCancel={() => {
+        if (editing === null) setShowForm(false);
+        setProjectMenu(null);
+      }}
+    />
   );
 
   return (
@@ -256,7 +242,7 @@ export const ProjectsMenu = ({
             </PopoverTrigger>
             <PopoverContent
               align="end"
-              className="w-60 rounded-sm border border-border">
+              className="w-[min(20rem,calc(100vw-2rem))] rounded-md border border-border p-4 shadow-lg">
               {projectForm}
             </PopoverContent>
           </Popover>
@@ -268,6 +254,29 @@ export const ProjectsMenu = ({
         className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${!collapsed && expanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
         <div className="min-h-0 overflow-hidden">
           <div className="ml-4 border-l border-border pl-3">
+            {invitations.map((invitation) => (
+              <div key={invitation.projectId} className="py-2 text-xs">
+                <span>Приглашение: {invitation.project.name}</span>
+                <button
+                  className={actionClass}
+                  type="button"
+                  onClick={() => {
+                    void change(
+                      `/api/v1/projects/${encodeURIComponent(invitation.projectId)}/invitations/accept`,
+                      'POST'
+                    ).then((success) => {
+                      if (success)
+                        setInvitations((current) =>
+                          current.filter(
+                            (item) => item.projectId !== invitation.projectId
+                          )
+                        );
+                    });
+                  }}>
+                  Принять
+                </button>
+              </div>
+            ))}
             <ul className="space-y-1 py-1">
               {active.map((project) => (
                 <li key={project.id} className="break-words">
@@ -299,9 +308,13 @@ export const ProjectsMenu = ({
                         open={projectMenu === project.id}
                         onOpenChange={(open) => {
                           setProjectMenu(open ? project.id : null);
-                          if (!open && editing === project.id) {
+                          if (open) {
+                            setInviting(null);
+                            setArchiving(null);
                             setEditing(null);
                             setShowForm(false);
+                            setInviteEmail('');
+                            setError('');
                           }
                         }}>
                         <DropdownMenuTrigger
@@ -311,13 +324,72 @@ export const ProjectsMenu = ({
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                           align="end"
-                          className={
-                            editing === project.id && showForm ? 'w-60' : 'w-40'
-                          }>
-                          {editing === project.id && showForm ? (
+                          className={projectActionsPopupClass}>
+                          {archiving === project.id ? (
+                            <ProjectArchiveConfirmation
+                              name={project.name}
+                              busy={busy}
+                              onCancel={() => setArchiving(null)}
+                              onConfirm={() => {
+                                void change(
+                                  `/api/v1/projects/${encodeURIComponent(project.id)}`,
+                                  'DELETE'
+                                ).then((success) => {
+                                  if (!success) return;
+                                  if (
+                                    document.cookie
+                                      .split('; ')
+                                      .some(
+                                        (part) =>
+                                          part ===
+                                          `dashboard_project=${encodeURIComponent(project.id)}`
+                                      )
+                                  )
+                                    document.cookie =
+                                      'dashboard_project=; Path=/; SameSite=Lax; Max-Age=0';
+                                  if (
+                                    pathname.startsWith(
+                                      `/projects/${encodeURIComponent(project.id)}/`
+                                    )
+                                  )
+                                    router.push('/dashboard');
+                                  router.refresh();
+                                });
+                              }}
+                            />
+                          ) : inviting === project.id ? (
+                            <ProjectActionForm
+                              kind="invite"
+                              value={inviteEmail}
+                              busy={busy}
+                              error={error}
+                              onChange={setInviteEmail}
+                              onSubmit={() =>
+                                void change(
+                                  `/api/v1/projects/${encodeURIComponent(project.id)}/invitations`,
+                                  'POST',
+                                  { email: inviteEmail.trim() }
+                                )
+                              }
+                              onCancel={() => {
+                                setInviting(null);
+                                setInviteEmail('');
+                                setError('');
+                              }}
+                            />
+                          ) : editing === project.id && showForm ? (
                             projectForm
                           ) : (
                             <>
+                              <DropdownMenuItem
+                                closeOnClick={false}
+                                onClick={() => {
+                                  setInviting(project.id);
+                                  setInviteEmail('');
+                                  setError('');
+                                }}>
+                                Пригласить участника
+                              </DropdownMenuItem>
                               <DropdownMenuItem
                                 closeOnClick={false}
                                 onClick={() => {
@@ -331,37 +403,8 @@ export const ProjectsMenu = ({
                               <DropdownMenuItem
                                 variant="destructive"
                                 disabled={busy}
-                                onClick={() => {
-                                  if (
-                                    window.confirm(
-                                      `Переместить проект «${project.name}» в архив? Его задачи и сообщения будут удалены через 30 дней. До этого проект можно восстановить.`
-                                    )
-                                  )
-                                    void change(
-                                      `/api/v1/projects/${encodeURIComponent(project.id)}`,
-                                      'DELETE'
-                                    ).then((success) => {
-                                      if (!success) return;
-                                      if (
-                                        document.cookie
-                                          .split('; ')
-                                          .some(
-                                            (part) =>
-                                              part ===
-                                              `dashboard_project=${encodeURIComponent(project.id)}`
-                                          )
-                                      )
-                                        document.cookie =
-                                          'dashboard_project=; Path=/; SameSite=Lax; Max-Age=0';
-                                      if (
-                                        pathname.startsWith(
-                                          `/projects/${encodeURIComponent(project.id)}/`
-                                        )
-                                      )
-                                        router.push('/dashboard');
-                                      router.refresh();
-                                    });
-                                }}>
+                                closeOnClick={false}
+                                onClick={() => setArchiving(project.id)}>
                                 В архив
                               </DropdownMenuItem>
                             </>
@@ -376,8 +419,8 @@ export const ProjectsMenu = ({
                     className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${openProjects.includes(project.id) ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
                     <ul className="ml-2 min-h-0 overflow-hidden border-l border-border pl-4">
                       {(project.isOwner === false
-                        ? ([] as const)
-                        : (['calendar', 'tasks'] as const)
+                        ? (['chat'] as const)
+                        : (['calendar', 'tasks', 'chat'] as const)
                       ).map((page) => {
                         const href = `/projects/${encodeURIComponent(project.id)}/${page}`;
                         return (
@@ -394,7 +437,11 @@ export const ProjectsMenu = ({
                                 className="size-4 shrink-0"
                               />
                               <span className="truncate">
-                                {page === 'calendar' ? 'Календарь' : 'Задачи'}
+                                {page === 'calendar'
+                                  ? 'Календарь'
+                                  : page === 'tasks'
+                                    ? 'Задачи'
+                                    : 'Чат'}
                               </span>
                             </Link>
                           </li>
