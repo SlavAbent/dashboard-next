@@ -4,10 +4,22 @@ import type { TaskFolder } from '@/entities/folder';
 import type { Task } from '@/entities/task';
 import type { Schedule } from '@/shared/model/schedule';
 
-const groupScheduledItemsByDate = <T extends Schedule>(items: T[]) => {
+const groupScheduledItemsByDate = <
+  T extends Schedule & { createdAt?: string | null },
+>(
+  items: T[]
+) => {
   const grouped = new Map<string, T[]>();
 
   items.forEach((item) => {
+    if (!item.startDate && !item.endDate) {
+      if (!item.createdAt) return;
+      const created = parseISO(item.createdAt);
+      if (!isValid(created)) return;
+      const key = format(created, 'yyyy-MM-dd');
+      grouped.set(key, [...(grouped.get(key) ?? []), item]);
+      return;
+    }
     if (!item.startDate || !item.endDate) return;
 
     const start = parseISO(item.startDate);

@@ -14,6 +14,7 @@ export const useCalendarTaskActions = ({
   const editTask = useBoardStore((state) => state.editTask);
   const toggleTask = useBoardStore((state) => state.toggleTask);
   const removeTask = useBoardStore((state) => state.removeTask);
+  const removeFolder = useBoardStore((state) => state.removeFolder);
   const openCreateFolder = useBoardModalStore(
     (state) => state.openCreateFolder
   );
@@ -65,6 +66,14 @@ export const useCalendarTaskActions = ({
     }
   };
 
+  const deleteCalendarFolder = async (folderId: string) => {
+    try {
+      await notifications.folder.run('delete', () => removeFolder(folderId));
+    } catch {
+      // The error notification is handled by the notification factory.
+    }
+  };
+
   return {
     openCreateFolder,
     openCreateTask,
@@ -74,5 +83,6 @@ export const useCalendarTaskActions = ({
     moveTaskToFolder,
     toggleCalendarTask,
     deleteCalendarTask,
+    deleteCalendarFolder,
   };
 };

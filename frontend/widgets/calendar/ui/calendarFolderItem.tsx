@@ -16,6 +16,7 @@ import { CalendarItemContent } from '@/widgets/calendar/ui/calendarItemContent';
 type CalendarFolderItemProps = {
   folder: TaskFolder;
   onEdit: (folderId: string, columnId: string) => void;
+  onDelete: (folderId: string) => void;
   onCreateTask: (folderId: string) => void;
   onMoveTask: (taskId: string, folderId: string) => void;
 };
@@ -23,6 +24,7 @@ type CalendarFolderItemProps = {
 export const CalendarFolderItem = ({
   folder,
   onEdit,
+  onDelete,
   onCreateTask,
   onMoveTask,
 }: CalendarFolderItemProps) => {
@@ -75,6 +77,11 @@ export const CalendarFolderItem = ({
         <DropdownMenuContent align="end" className="w-36">
           <DropdownMenuItem onClick={() => onEdit(folder.id, folder.columnId)}>
             Edit folder
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => onDelete(folder.id)}>
+            Delete folder
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

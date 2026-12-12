@@ -9,6 +9,8 @@ export const toFolderDto = (
     startDate: Date | null;
     endDate: Date | null;
     priority: string;
+    createdAt?: Date | null;
+    createdAtEstimated?: boolean;
   },
   columnId: string
 ): FolderDto => ({
@@ -19,4 +21,6 @@ export const toFolderDto = (
   startDate: toDateOnly(folder.startDate),
   endDate: toDateOnly(folder.endDate),
   priority: folder.priority.toLowerCase() as FolderDto['priority'],
+  createdAt: folder.createdAt?.toISOString() ?? null,
+  createdAtEstimated: folder.createdAtEstimated ?? false,
 });

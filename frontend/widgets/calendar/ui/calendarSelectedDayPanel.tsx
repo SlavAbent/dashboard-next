@@ -22,6 +22,7 @@ type CalendarSelectedDayPanelProps = {
   onMoveTaskToFolder: (taskId: string, folderId: string) => void;
   onToggleTask: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
+  onDeleteFolder: (folderId: string) => void;
 };
 
 export const CalendarSelectedDayPanel = ({
@@ -35,6 +36,7 @@ export const CalendarSelectedDayPanel = ({
   onMoveTaskToFolder,
   onToggleTask,
   onDeleteTask,
+  onDeleteFolder,
 }: CalendarSelectedDayPanelProps) => {
   const dateKey = format(date, 'yyyy-MM-dd');
   const defaultVisibleItems = useCalendarStore(
@@ -86,6 +88,7 @@ export const CalendarSelectedDayPanel = ({
                 key={folder.id}
                 folder={folder}
                 onEdit={onEditFolder}
+                onDelete={onDeleteFolder}
                 onCreateTask={(folderId) => onCreateTask(dateKey, folderId)}
                 onMoveTask={onMoveTaskToFolder}
               />

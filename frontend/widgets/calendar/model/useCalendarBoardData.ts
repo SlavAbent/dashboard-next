@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 
 import { useBoardStore } from '@/entities/board';
 import { useCalendarStore } from '@/entities/calendar';
@@ -15,14 +15,15 @@ type UseCalendarBoardDataOptions = {
   tasks: Task[];
   columns: Column[];
   folders: TaskFolder[];
+  hiddenFolderIds?: Set<string>;
 };
 
 export const useCalendarBoardData = ({
   tasks,
   columns,
   folders,
+  hiddenFolderIds,
 }: UseCalendarBoardDataOptions) => {
-  const hydratedRef = useRef(false);
   const currentMonth = useCalendarStore((state) => state.currentMonth);
   const selectedDate = useCalendarStore(
     (state) => state.selectedDate ?? state.currentMonth
@@ -35,10 +36,7 @@ export const useCalendarBoardData = ({
   const setBoardData = useBoardStore((state) => state.setBoardData);
 
   useLayoutEffect(() => {
-    if (hydratedRef.current) return;
-
     setBoardData(tasks, columns, folders);
-    hydratedRef.current = true;
   }, [columns, folders, setBoardData, tasks]);
 
   const filteredTasks = useMemo(
@@ -49,10 +47,11 @@ export const useCalendarBoardData = ({
     () =>
       storeFolders.filter(
         (folder) =>
+          !hiddenFolderIds?.has(folder.id) &&
           (filters.folderId === 'all' || folder.id === filters.folderId) &&
           (filters.columnId === 'all' || folder.columnId === filters.columnId)
       ),
-    [filters.columnId, filters.folderId, storeFolders]
+    [filters.columnId, filters.folderId, storeFolders, hiddenFolderIds]
   );
   const tasksByDate = useMemo(
     () => groupTasksByDate(filteredTasks),

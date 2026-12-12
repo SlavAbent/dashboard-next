@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 
+import { AppMultiSelect } from './appMultiSelect';
 import { AppSelect } from './appSelect';
 
 const options = [
@@ -54,3 +55,19 @@ export const Placeholder: Story = {
 export const Selected: Story = {
   render: () => <SelectExample initialValue="progress" />,
 };
+
+const MultiSelectExample = () => {
+  const [values, setValues] = useState<string[]>([]);
+  return (
+    <div className="w-64">
+      <AppMultiSelect
+        value={values}
+        onChange={setValues}
+        options={options}
+        placeholder="Select statuses"
+      />
+    </div>
+  );
+};
+
+export const Multiple: Story = { render: () => <MultiSelectExample /> };

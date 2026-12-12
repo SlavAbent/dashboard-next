@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  AppMultiSelect,
   Button,
   Drawer,
   DrawerCloseButton,
@@ -28,9 +29,20 @@ import { priorities } from '@/shared/model/schedule';
 type CalendarToolbarProps = {
   columns: Column[];
   folders: TaskFolder[];
+  projects?: { id: string; name: string }[];
+  selectedProjects?: string[];
+  onProjectsChange?: (ids: string[]) => void;
+  projectError?: string;
 };
 
-export const CalendarToolbar = ({ columns, folders }: CalendarToolbarProps) => {
+export const CalendarToolbar = ({
+  columns,
+  folders,
+  projects,
+  selectedProjects = [],
+  onProjectsChange,
+  projectError,
+}: CalendarToolbarProps) => {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const defaultVisibleItems = useCalendarStore(
     (state) => state.defaultVisibleItems
@@ -101,6 +113,28 @@ export const CalendarToolbar = ({ columns, folders }: CalendarToolbarProps) => {
             <DrawerCloseButton />
           </DrawerHeader>
           <div className="flex flex-col gap-5 overflow-y-auto p-6">
+            {projects && (
+              <div className="flex flex-col gap-2 text-sm font-medium">
+                <span>Projects</span>
+                <AppMultiSelect
+                  ariaLabel="Projects"
+                  value={selectedProjects}
+                  onChange={(ids) => onProjectsChange?.(ids)}
+                  options={projects.map((project) => ({
+                    value: project.id,
+                    label: project.name,
+                  }))}
+                  placeholder="Select projects"
+                  clearLabel="Очистить все"
+                  className="h-10 rounded-md bg-background pr-2.5 pl-3 text-sm"
+                />
+                {projectError && (
+                  <p role="alert" className="text-destructive">
+                    {projectError}
+                  </p>
+                )}
+              </div>
+            )}
             <label className="flex flex-col gap-2 text-sm font-medium">
               Priority
               <NativeSelect
@@ -171,7 +205,10 @@ export const CalendarToolbar = ({ columns, folders }: CalendarToolbarProps) => {
             <Button
               type="button"
               variant="outline"
-              onClick={resetFilters}
+              onClick={() => {
+                resetFilters();
+                onProjectsChange?.([]);
+              }}
               className={`${calendarControlClass} w-full`}>
               Reset filters
             </Button>

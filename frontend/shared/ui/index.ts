@@ -43,6 +43,7 @@ export {
   PopoverTrigger,
 } from '../components/popover/popover';
 export { ScheduleMeta } from '../components/scheduleMeta/scheduleMeta';
+export { AppMultiSelect } from '../components/select/appMultiSelect';
 export { AppSelect } from '../components/select/appSelect';
 export { Index, Index as Separator } from '../components/separator';
 export { Skeleton } from '../components/skeleton/skeleton';

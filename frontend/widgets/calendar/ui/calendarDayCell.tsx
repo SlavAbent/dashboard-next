@@ -21,6 +21,7 @@ type CalendarDayCellProps = {
   onMoveTaskToFolder: (taskId: string, folderId: string) => void;
   onToggleTask: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
+  onDeleteFolder: (folderId: string) => void;
   onQuickCreateTask?: (date: string, text: string) => void;
   selected?: boolean;
   onSelectDate?: (date: Date) => void;
@@ -38,6 +39,7 @@ export const CalendarDayCell = ({
   onMoveTaskToFolder,
   onToggleTask,
   onDeleteTask,
+  onDeleteFolder,
   selected = false,
   onSelectDate = () => {},
 }: CalendarDayCellProps) => {
@@ -179,6 +181,7 @@ export const CalendarDayCell = ({
               key={folder.id}
               folder={folder}
               onEdit={onEditFolder}
+              onDelete={onDeleteFolder}
               onCreateTask={(folderId) => onCreateTask(dateKey, folderId)}
               onMoveTask={onMoveTaskToFolder}
             />
