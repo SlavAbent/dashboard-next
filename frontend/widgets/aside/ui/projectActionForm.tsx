@@ -49,29 +49,29 @@ export const ProjectActionForm = ({
         <div className="min-w-0 space-y-1">
           <h3 className="text-sm font-semibold text-foreground">
             {invite
-              ? 'Пригласить участника'
+              ? 'Invite member'
               : editing
-                ? 'Название проекта'
-                : 'Новый проект'}
+                ? 'Project name'
+                : 'New project'}
           </h3>
           <p className="text-xs leading-relaxed text-muted-foreground">
             {invite
-              ? 'Укажите email зарегистрированного пользователя.'
+              ? 'Enter the email of a registered user.'
               : editing
-                ? 'Измените название вашего проекта.'
-                : 'Дайте проекту понятное название.'}
+                ? 'Change your project name.'
+                : 'Give your project a descriptive name.'}
           </p>
         </div>
       </div>
       <div className="space-y-1.5">
         <label htmlFor={id} className="text-xs font-medium text-foreground">
-          {invite ? 'Email участника' : 'Название проекта'}
+          {invite ? 'Member email' : 'Project name'}
         </label>
         <Input
           id={id}
           type={invite ? 'email' : 'text'}
           autoComplete={invite ? 'email' : 'off'}
-          placeholder={invite ? 'name@example.com' : 'Например, Рабочие задачи'}
+          placeholder={invite ? 'name@example.com' : 'For example, Work tasks'}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           maxLength={invite ? 254 : 120}
@@ -91,13 +91,13 @@ export const ProjectActionForm = ({
           className="rounded-sm"
           disabled={busy}
           onClick={onCancel}>
-          Отмена
+          Cancel
         </Button>
         <Button
           type="submit"
           className="rounded-sm bg-primary text-primary-foreground hover:bg-primary/90"
           disabled={busy || !value.trim()}>
-          {busy ? 'Сохранение…' : invite ? 'Пригласить' : 'Сохранить'}
+          {busy ? 'Saving…' : invite ? 'Invite' : 'Save'}
         </Button>
       </div>
     </form>

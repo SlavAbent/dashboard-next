@@ -44,7 +44,7 @@ export const ProjectArchive = ({
         }
       })
       .catch(() => {
-        if (active) setError('Не удалось загрузить архив');
+        if (active) setError('Failed to load the archive');
       });
     return () => {
       active = false;
@@ -63,8 +63,8 @@ export const ProjectArchive = ({
         const body = await response.json().catch(() => null);
         throw new Error(
           body?.error?.code === 'PROJECT_LIMIT'
-            ? 'Можно восстановить проект, когда активных проектов меньше пяти'
-            : 'Не удалось восстановить проект'
+            ? 'A project can be restored when fewer than five projects are active'
+            : 'Failed to restore the project'
         );
       }
       setProjects((items) => items.filter((item) => item.id !== id));
@@ -72,7 +72,7 @@ export const ProjectArchive = ({
       router.refresh();
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : 'Не удалось восстановить проект'
+        e instanceof Error ? e.message : 'Failed to restore the project'
       );
     } finally {
       setBusy(null);
@@ -87,13 +87,13 @@ export const ProjectArchive = ({
         `/api/v1/projects/${encodeURIComponent(project.id)}/permanent`,
         { method: 'DELETE' }
       );
-      if (!response.ok) throw new Error('Не удалось удалить проект');
+      if (!response.ok) throw new Error('Failed to delete the project');
       setProjects((items) => items.filter((item) => item.id !== project.id));
       setConfirming(null);
       window.dispatchEvent(new Event('projects:changed'));
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Не удалось удалить проект');
+      setError(e instanceof Error ? e.message : 'Failed to delete the project');
     } finally {
       setBusy(null);
     }
@@ -108,9 +108,9 @@ export const ProjectArchive = ({
       }}>
       <DrawerContent>
         <DrawerHeader>
-          <DrawerTitle>Архив проектов</DrawerTitle>
+          <DrawerTitle>Project archive</DrawerTitle>
           <DrawerDescription>
-            Проекты хранятся в архиве 30 дней.
+            Projects remain in the archive for 30 days.
           </DrawerDescription>
           <DrawerCloseButton />
         </DrawerHeader>
@@ -122,7 +122,7 @@ export const ProjectArchive = ({
           )}
           {projects.length === 0 && !error ? (
             <p className="text-sm text-muted-foreground">
-              В архиве пока нет проектов
+              There are no archived projects yet
             </p>
           ) : (
             <ul className="space-y-2">
@@ -149,15 +149,15 @@ export const ProjectArchive = ({
                           className="rounded-sm px-2 py-1 text-xs font-medium hover:bg-muted disabled:opacity-40"
                           disabled={busy !== null}
                           onClick={() => void restore(project.id)}>
-                          Восстановить
+                          Restore
                         </button>
                         <button
                           type="button"
-                          aria-label={`Удалить проект ${project.name}`}
+                          aria-label={`Delete project ${project.name}`}
                           className="rounded-sm px-2 py-1 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:opacity-40"
                           disabled={busy !== null}
                           onClick={() => setConfirming(project.id)}>
-                          Удалить
+                          Delete
                         </button>
                       </div>
                     </div>

@@ -9,7 +9,7 @@ import {
 import type { ThemeSwitchUser } from '@/shared/components/themeSwitch/themeSwitch.types';
 
 const getUserDetails = (user?: ThemeSwitchUser) => {
-  const userName = user?.name?.trim() || 'Пользователь';
+  const userName = user?.name?.trim() || 'User';
   const [firstName = '', ...rest] = userName.split(/\s+/);
   const lastName = rest.at(-1);
   const initial = firstName.charAt(0).toUpperCase();

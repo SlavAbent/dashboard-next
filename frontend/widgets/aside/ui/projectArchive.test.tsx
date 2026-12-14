@@ -28,7 +28,7 @@ it('restores a project and notifies the project list', async () => {
   try {
     render(<ProjectArchive open onOpenChange={jest.fn()} />);
     expect(await screen.findByText('Проект А')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Восстановить' }));
+    await user.click(screen.getByRole('button', { name: 'Restore' }));
     await waitFor(() =>
       expect(screen.queryByText('Проект А')).not.toBeInTheDocument()
     );
@@ -56,21 +56,21 @@ it('deletes an archived project only after confirmation', async () => {
     render(<ProjectArchive open onOpenChange={jest.fn()} />);
     await screen.findByText('Проект А');
     await user.click(
-      screen.getByRole('button', { name: 'Удалить проект Проект А' })
+      screen.getByRole('button', { name: 'Delete project Проект А' })
     );
     expect(global.fetch).not.toHaveBeenCalledWith(
       '/api/v1/projects/p1/permanent',
       { method: 'DELETE' }
     );
     expect(
-      screen.getByRole('group', { name: 'Подтверждение удаления' })
+      screen.getByRole('group', { name: 'Confirm deletion' })
     ).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Отмена' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await user.click(
-      screen.getByRole('button', { name: 'Удалить проект Проект А' })
+      screen.getByRole('button', { name: 'Delete project Проект А' })
     );
     await user.click(
-      screen.getByRole('button', { name: 'Удалить окончательно' })
+      screen.getByRole('button', { name: 'Delete permanently' })
     );
     await waitFor(() =>
       expect(screen.queryByText('Проект А')).not.toBeInTheDocument()
