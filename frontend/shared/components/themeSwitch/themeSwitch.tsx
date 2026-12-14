@@ -14,6 +14,7 @@ import {
 } from '@/shared/components/dropdown/ui/dropdownMenu';
 import { AppearanceThemeSelector } from '@/shared/components/themeSwitch/appearanceThemeSelector';
 import { ColorThemeSelector } from '@/shared/components/themeSwitch/colorThemeSelector';
+import { CustomThemeSelector } from '@/shared/components/themeSwitch/customThemeSelector';
 import type { ThemeSwitchUser } from '@/shared/components/themeSwitch/themeSwitch.types';
 import {
   ThemeSwitchMenuUser,
@@ -75,6 +76,7 @@ export const ThemeSwitch = ({
 
         <AppearanceThemeSelector theme={theme} onSelect={selectTheme} />
         <ColorThemeSelector theme={theme} onSelect={selectTheme} />
+        <CustomThemeSelector />
 
         {children && (
           <>

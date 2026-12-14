@@ -1,6 +1,11 @@
 'use client';
 
-import { isTheme, resolveIsDark } from '@lib/theme';
+import {
+  defaultCustomColor,
+  isCustomColor,
+  isTheme,
+  resolveIsDark,
+} from '@lib/theme';
 import React, { useEffect } from 'react';
 
 import { useThemeStore } from '@/shared/store/themeStore';
@@ -15,6 +20,12 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
       const storedTheme = useThemeStore.getState().theme;
       const theme = isTheme(storedTheme) ? storedTheme : 'device';
       const isDark = resolveIsDark(theme);
+
+      const color = useThemeStore.getState().customColor;
+      document.documentElement.style.setProperty(
+        '--custom-theme-color',
+        isCustomColor(color) ? color : defaultCustomColor
+      );
 
       document.documentElement.dataset.theme =
         theme === 'device' ? (isDark ? 'dark' : 'light') : theme;

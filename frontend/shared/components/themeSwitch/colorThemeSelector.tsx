@@ -23,7 +23,7 @@ export const ColorThemeSelector = ({
       <div
         role="group"
         aria-label="Color palette"
-        className="relative mt-2 grid grid-cols-3 rounded-full bg-muted p-1">
+        className="relative mt-2 grid grid-cols-3 rounded-lg bg-muted p-1">
         <span
           aria-hidden
           className={cn(
@@ -33,7 +33,7 @@ export const ColorThemeSelector = ({
               inset-y-1
               left-1
               w-[calc((100%-0.5rem)/3)]
-              rounded-full
+              rounded-md
               bg-background
               shadow-sm
             `,
@@ -61,7 +61,7 @@ export const ColorThemeSelector = ({
               cursor-pointer
               items-center
               justify-center
-              rounded-full
+              rounded-md
             `}>
             <span
               aria-hidden

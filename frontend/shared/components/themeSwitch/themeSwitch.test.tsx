@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { ThemeProvider } from '@/app/ThemeProvider';
 import { useThemeStore } from '@/shared/store/themeStore';
 
 import { ThemeSwitch } from './themeSwitch';
@@ -52,5 +53,50 @@ describe('ThemeSwitch', () => {
     rerender(<ThemeSwitch user={{ name: 'Сергей Абент' }} showUserName />);
 
     expect(screen.getByText('С.Абент')).toHaveClass('max-w-28', 'opacity-100');
+  });
+
+  it('applies and saves a custom color', () => {
+    render(
+      <ThemeProvider>
+        <ThemeSwitch />
+      </ThemeProvider>
+    );
+
+    act(() => useThemeStore.getState().setCustomColor('#1456ab'));
+
+    expect(useThemeStore.getState()).toMatchObject({
+      theme: 'custom',
+      customColor: '#1456ab',
+    });
+    expect(document.documentElement.dataset.theme).toBe('custom');
+    expect(
+      document.documentElement.style.getPropertyValue('--custom-theme-color')
+    ).toBe('#1456ab');
+    expect(
+      JSON.parse(localStorage.getItem('theme-storage')!).state.customColor
+    ).toBe('#1456ab');
+  });
+
+  it('updates the custom color when the palette is used', async () => {
+    const user = userEvent.setup();
+    const originalResizeObserver = global.ResizeObserver;
+    global.ResizeObserver = class ResizeObserver {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+
+    try {
+      render(<ThemeSwitch />);
+      screen.getByRole('button', { name: 'Open user and theme menu' }).focus();
+      await user.keyboard('{ArrowDown}');
+      await user.click(screen.getByRole('button', { name: 'Other Theme' }));
+      const palette = document.querySelector('.rcp-saturation');
+      expect(palette).not.toBeNull();
+      await user.click(palette!);
+      expect(useThemeStore.getState().theme).toBe('custom');
+    } finally {
+      global.ResizeObserver = originalResizeObserver;
+    }
   });
 });
