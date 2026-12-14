@@ -29,7 +29,7 @@ it('highlights only one main item when projects is expanded', async () => {
     .mockResolvedValue({ ok: true, json: async () => [] });
   const { rerender } = render(<FoldersCreate data={navigationMenu} />);
   expect(screen.getByText('Dashboard')).toHaveAttribute('data-active', 'true');
-  const projects = screen.getByRole('button', { name: 'Проекты' });
+  const projects = screen.getByRole('button', { name: 'Projects' });
   await user.click(projects);
   expect(projects.parentElement).toHaveAttribute('data-active', 'true');
   expect(screen.getByText('Dashboard')).not.toHaveAttribute('data-active');

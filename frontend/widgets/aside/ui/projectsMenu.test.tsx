@@ -36,8 +36,8 @@ describe('ProjectsMenu', () => {
     mockPathname = '/projects/p1/tasks';
     const { rerender } = render(<ProjectsMenu />);
     await act(async () => {});
-    const projects = screen.getByRole('button', { name: 'Проекты' });
-    const add = screen.getByRole('button', { name: 'Добавить проект' });
+    const projects = screen.getByRole('button', { name: 'Projects' });
+    const add = screen.getByRole('button', { name: 'Add project' });
     expect(projects).toHaveAttribute('aria-current', 'location');
     expect(projects.parentElement).toHaveAttribute('data-active', 'true');
     expect(projects.parentElement).toContainElement(add);
@@ -62,14 +62,14 @@ describe('ProjectsMenu', () => {
             ],
     }));
     render(<ProjectsMenu />);
-    await user.click(screen.getByRole('button', { name: 'Проекты' }));
+    await user.click(screen.getByRole('button', { name: 'Projects' }));
     const first = await screen.findByRole('button', { name: 'Первый' });
     const second = screen.getByRole('button', { name: 'Второй' });
     await user.click(first);
     await user.click(second);
     expect(first).toHaveAttribute('aria-expanded', 'true');
     expect(second).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getAllByRole('link', { name: 'Задачи' })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: 'Tasks' })).toHaveLength(2);
     await user.click(first);
     expect(first).toHaveAttribute('aria-expanded', 'false');
     expect(second).toHaveAttribute('aria-expanded', 'true');
@@ -79,7 +79,7 @@ describe('ProjectsMenu', () => {
     const user = userEvent.setup();
     render(<ProjectsMenu />);
 
-    const button = screen.getByRole('button', { name: 'Проекты' });
+    const button = screen.getByRole('button', { name: 'Projects' });
     expect(button).toHaveAttribute('aria-expanded', 'false');
     await user.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
@@ -90,34 +90,32 @@ describe('ProjectsMenu', () => {
 
     await user.click(project);
     expect(mockRefresh).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('link', { name: 'Задачи' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Tasks' })).toHaveAttribute(
       'href',
       '/projects/p1/tasks'
     );
-    expect(screen.getByRole('link', { name: 'Календарь' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Calendar' })).toHaveAttribute(
       'href',
       '/projects/p1/calendar'
     );
-    expect(screen.getByRole('link', { name: 'Чат' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Chat' })).toHaveAttribute(
       'href',
       '/projects/p1/chat'
     );
 
     await user.click(
-      screen.getByRole('button', { name: 'Действия проекта Проект А' })
+      screen.getByRole('button', { name: 'Project actions for Проект А' })
     );
     expect(
       screen.queryByRole('menuitem', { name: 'Участники' })
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('menuitem', { name: 'Пригласить' })
+      screen.queryByRole('menuitem', { name: 'Invite' })
     ).not.toBeInTheDocument();
-    await user.click(
-      await screen.findByRole('menuitem', { name: 'Переименовать' })
+    await user.click(await screen.findByRole('menuitem', { name: 'Rename' }));
+    expect(screen.getByRole('textbox', { name: 'Project name' })).toHaveValue(
+      'Проект А'
     );
-    expect(
-      screen.getByRole('textbox', { name: 'Название проекта' })
-    ).toHaveValue('Проект А');
 
     await user.click(project);
     await user.click(project);
@@ -129,30 +127,32 @@ describe('ProjectsMenu', () => {
     expect(
       screen.queryByRole('button', { name: 'Проект А' })
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Добавить проект' }));
+    await user.click(screen.getByRole('button', { name: 'Add project' }));
     expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(button.parentElement).toHaveAttribute('data-active', 'true');
-    expect(
-      screen.getByRole('textbox', { name: 'Название проекта' })
-    ).toHaveValue('');
+    expect(screen.getByRole('textbox', { name: 'Project name' })).toHaveValue(
+      ''
+    );
   });
 
   it('invites a participant using the project menu form', async () => {
     const user = userEvent.setup();
     useAsideStore.setState({ collapsed: false });
     render(<ProjectsMenu />);
-    await user.click(screen.getByRole('button', { name: 'Проекты' }));
+    await user.click(screen.getByRole('button', { name: 'Projects' }));
     await user.click(
-      await screen.findByRole('button', { name: 'Действия проекта Проект А' })
+      await screen.findByRole('button', {
+        name: 'Project actions for Проект А',
+      })
     );
     await user.click(
-      await screen.findByRole('menuitem', { name: 'Пригласить участника' })
+      await screen.findByRole('menuitem', { name: 'Invite member' })
     );
     await user.type(
-      screen.getByRole('textbox', { name: 'Email участника' }),
+      screen.getByRole('textbox', { name: 'Member email' }),
       'person@example.com'
     );
-    await user.click(screen.getByRole('button', { name: 'Пригласить' }));
+    await user.click(screen.getByRole('button', { name: 'Invite' }));
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith(
         '/api/v1/projects/p1/invitations',
@@ -164,7 +164,7 @@ describe('ProjectsMenu', () => {
     );
     await waitFor(() =>
       expect(
-        screen.queryByRole('textbox', { name: 'Email участника' })
+        screen.queryByRole('textbox', { name: 'Member email' })
       ).not.toBeInTheDocument()
     );
   });
@@ -173,24 +173,26 @@ describe('ProjectsMenu', () => {
     const user = userEvent.setup();
     useAsideStore.setState({ collapsed: false });
     render(<ProjectsMenu />);
-    await user.click(screen.getByRole('button', { name: 'Проекты' }));
+    await user.click(screen.getByRole('button', { name: 'Projects' }));
     await user.click(
-      await screen.findByRole('button', { name: 'Действия проекта Проект А' })
+      await screen.findByRole('button', {
+        name: 'Project actions for Проект А',
+      })
     );
-    await user.click(await screen.findByRole('menuitem', { name: 'В архив' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Archive' }));
     expect(
-      screen.getByRole('group', { name: 'Подтверждение архивации' })
+      screen.getByRole('group', { name: 'Confirm archiving' })
     ).toBeVisible();
     expect(global.fetch).not.toHaveBeenCalledWith(
       '/api/v1/projects/p1',
       expect.objectContaining({ method: 'DELETE' })
     );
-    await user.click(screen.getByRole('button', { name: 'Отмена' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(
-      screen.queryByRole('group', { name: 'Подтверждение архивации' })
+      screen.queryByRole('group', { name: 'Confirm archiving' })
     ).not.toBeInTheDocument();
-    await user.click(await screen.findByRole('menuitem', { name: 'В архив' }));
-    await user.click(screen.getByRole('button', { name: 'В архив' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Archive' }));
+    await user.click(screen.getByRole('button', { name: 'Archive' }));
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith(
         '/api/v1/projects/p1',
@@ -204,12 +206,12 @@ describe('ProjectsMenu', () => {
     useAsideStore.setState({ collapsed: false });
     render(<ProjectsMenu />);
 
-    await user.click(screen.getByRole('button', { name: 'Добавить проект' }));
+    await user.click(screen.getByRole('button', { name: 'Add project' }));
     const createName = screen.getByRole('textbox', {
-      name: 'Название проекта',
+      name: 'Project name',
     });
     await user.type(createName, 'Новый');
-    await user.click(screen.getByRole('button', { name: 'Сохранить' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(global.fetch).toHaveBeenCalledWith(
       '/api/v1/projects',
       expect.objectContaining({
@@ -220,22 +222,20 @@ describe('ProjectsMenu', () => {
 
     await waitFor(() =>
       expect(
-        screen.queryByRole('textbox', { name: 'Название проекта' })
+        screen.queryByRole('textbox', { name: 'Project name' })
       ).not.toBeInTheDocument()
     );
 
     const actions = await screen.findByRole('button', {
-      name: 'Действия проекта Проект А',
+      name: 'Project actions for Проект А',
     });
     await user.click(actions);
-    await user.click(
-      await screen.findByRole('menuitem', { name: 'Переименовать' })
-    );
-    const editName = screen.getByRole('textbox', { name: 'Название проекта' });
+    await user.click(await screen.findByRole('menuitem', { name: 'Rename' }));
+    const editName = screen.getByRole('textbox', { name: 'Project name' });
     await user.clear(editName);
     await user.type(editName, 'Новое название');
     expect(editName).toHaveValue('Новое название');
-    await user.click(screen.getByRole('button', { name: 'Сохранить' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
     expect(global.fetch).toHaveBeenCalledWith(
       '/api/v1/projects/p1',
       expect.objectContaining({

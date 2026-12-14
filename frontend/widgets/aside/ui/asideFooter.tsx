@@ -30,7 +30,7 @@ export const AsideFooter = () => {
           onClick={() => setArchiveOpen(true)}
           className="cursor-pointer rounded-md">
           <Archive aria-hidden />
-          Архив проектов
+          Project archive
         </DropdownMenuItem>
       </ThemeSwitch>
       <ProjectArchive open={archiveOpen} onOpenChange={setArchiveOpen} />

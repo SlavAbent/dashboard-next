@@ -21,7 +21,7 @@ describe('ThemeSwitch', () => {
       <ThemeSwitch user={{ name: 'Сергей Абент' }} onLogout={jest.fn()} />
     );
     const button = screen.getByRole('button', {
-      name: 'Открыть меню пользователя и тем',
+      name: 'Open user and theme menu',
     });
 
     expect(screen.getByText('С.Абент')).toHaveClass('max-w-0', 'opacity-0');
@@ -29,16 +29,16 @@ describe('ThemeSwitch', () => {
     button.focus();
     await user.keyboard('{ArrowDown}');
     expect(await screen.findByText('Сергей Абент')).toHaveClass('truncate');
-    expect(screen.getByRole('button', { name: 'Светлая' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Light' })).toHaveAttribute(
       'aria-pressed',
       'true'
     );
-    expect(screen.getByRole('button', { name: 'Тёмная' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Системная' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Жёлтая' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Зелёная' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Dark' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'System' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Yellow' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Green' })).toBeVisible();
 
-    await user.click(screen.getByRole('button', { name: 'Красная' }));
+    await user.click(screen.getByRole('button', { name: 'Red' }));
     expect(useThemeStore.getState().theme).toBe('red');
   });
 

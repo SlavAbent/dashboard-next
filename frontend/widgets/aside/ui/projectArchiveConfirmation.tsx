@@ -18,9 +18,7 @@ export const ProjectArchiveConfirmation = ({
 }) => (
   <div
     role="group"
-    aria-label={
-      action === 'delete' ? 'Подтверждение удаления' : 'Подтверждение архивации'
-    }
+    aria-label={action === 'delete' ? 'Confirm deletion' : 'Confirm archiving'}
     className="w-full min-w-0 space-y-4 p-1 motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0">
     <div className="flex items-start gap-3">
       <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-destructive/10 text-destructive">
@@ -33,13 +31,13 @@ export const ProjectArchiveConfirmation = ({
       <div className="min-w-0 space-y-1">
         <h3 className="text-sm font-semibold text-foreground">
           {action === 'delete'
-            ? 'Удалить проект окончательно?'
-            : 'Переместить в архив?'}
+            ? 'Permanently delete project?'
+            : 'Move to archive?'}
         </h3>
         <p className="text-xs leading-relaxed text-muted-foreground">
           {action === 'delete'
-            ? `Проект «${name}», его задачи и другие данные будут удалены без возможности восстановления.`
-            : `Проект «${name}» можно будет восстановить в течение 30 дней. После этого его задачи и сообщения будут удалены.`}
+            ? `Project “${name}”, its tasks and other data will be permanently deleted.`
+            : `Project “${name}” can be restored within 30 days. After that, its tasks and messages will be deleted.`}
         </p>
       </div>
     </div>
@@ -50,7 +48,7 @@ export const ProjectArchiveConfirmation = ({
         className="rounded-sm"
         disabled={busy}
         onClick={onCancel}>
-        Отмена
+        Cancel
       </Button>
       <Button
         type="button"
@@ -60,11 +58,11 @@ export const ProjectArchiveConfirmation = ({
         onClick={onConfirm}>
         {busy
           ? action === 'delete'
-            ? 'Удаление…'
-            : 'Перемещение…'
+            ? 'Deleting…'
+            : 'Archiving…'
           : action === 'delete'
-            ? 'Удалить окончательно'
-            : 'В архив'}
+            ? 'Delete permanently'
+            : 'Archive'}
       </Button>
     </div>
   </div>

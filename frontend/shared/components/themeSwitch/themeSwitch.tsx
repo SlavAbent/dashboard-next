@@ -55,8 +55,8 @@ export const ThemeSwitch = ({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Открыть меню пользователя и тем"
-        title="Профиль и темы"
+        aria-label="Open user and theme menu"
+        title="Profile and themes"
         className={cn(
           'interactive-hover inline-flex h-10 w-full items-center overflow-hidden p-1',
           'rounded-md transition-[background-color,box-shadow] outline-none',
@@ -91,7 +91,7 @@ export const ThemeSwitch = ({
               onClick={onLogout}
               className="cursor-pointer rounded-md">
               <LogOut aria-hidden />
-              Выйти
+              Sign out
             </DropdownMenuItem>
           </>
         )}

@@ -75,7 +75,7 @@ export const ProjectsMenu = ({
 
   const load = useCallback(async () => {
     const response = await fetch('/api/v1/projects', { cache: 'no-store' });
-    if (!response.ok) throw new Error('Не удалось загрузить проекты');
+    if (!response.ok) throw new Error('Failed to load projects');
     setProjects(await response.json());
   }, []);
 
@@ -83,7 +83,7 @@ export const ProjectsMenu = ({
     fetch('/api/v1/projects/invitations')
       .then((response) => (response.ok ? response.json() : []))
       .then(setInvitations)
-      .catch(() => setError('Не удалось загрузить приглашения'));
+      .catch(() => setError('Failed to load invitations'));
   }, []);
 
   useEffect(() => {
@@ -97,7 +97,7 @@ export const ProjectsMenu = ({
         if (active) setProjects(data);
       })
       .catch(() => {
-        if (active) setError('Не удалось загрузить проекты');
+        if (active) setError('Failed to load projects');
       });
     return () => {
       active = false;
@@ -106,7 +106,7 @@ export const ProjectsMenu = ({
 
   useEffect(() => {
     const refresh = () => {
-      void load().catch(() => setError('Не удалось загрузить проекты'));
+      void load().catch(() => setError('Failed to load projects'));
     };
     window.addEventListener('projects:changed', refresh);
     return () => window.removeEventListener('projects:changed', refresh);
@@ -125,8 +125,8 @@ export const ProjectsMenu = ({
         const data = await response.json().catch(() => null);
         throw new Error(
           data?.error?.code === 'PROJECT_LIMIT'
-            ? 'Можно создать не более пяти активных проектов'
-            : 'Не удалось сохранить изменения'
+            ? 'You can create up to five active projects'
+            : 'Failed to save changes'
         );
       }
       await load();
@@ -136,7 +136,7 @@ export const ProjectsMenu = ({
       setProjectMenu(null);
       return true;
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Произошла ошибка');
+      setError(e instanceof Error ? e.message : 'An error occurred');
       return false;
     } finally {
       setBusy(false);
@@ -181,13 +181,13 @@ export const ProjectsMenu = ({
   );
 
   return (
-    <section className="text-sm" aria-label="Проекты">
+    <section className="text-sm" aria-label="Projects">
       <div
         data-active={isProjectMenuActive || undefined}
         className={`flex w-full min-w-0 items-center rounded-sm transition-colors hover:bg-neutral-50 hover:text-black ${isProjectMenuActive ? 'bg-neutral-50 text-black' : 'text-muted-foreground'}`}>
         <button
           type="button"
-          aria-label="Проекты"
+          aria-label="Projects"
           aria-current={isProjectPage ? 'location' : undefined}
           aria-expanded={!collapsed && expanded}
           onClick={() => {
@@ -216,7 +216,7 @@ export const ProjectsMenu = ({
           </svg>
           <span
             className={`shrink-0 overflow-hidden leading-none font-medium whitespace-nowrap transition-[max-width,margin-left,opacity] duration-500 ease-in-out motion-reduce:transition-none ${collapsed ? 'pointer-events-none ml-0 max-w-0 opacity-0' : 'ml-3 max-w-[180px] opacity-100'}`}>
-            Проекты
+            Projects
           </span>
         </button>
         <div
@@ -235,7 +235,7 @@ export const ProjectsMenu = ({
               }
             }}>
             <PopoverTrigger
-              aria-label="Добавить проект"
+              aria-label="Add project"
               disabled={busy || ownedCount >= 5}
               className="flex size-8 shrink-0 items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40">
               <Plus aria-hidden="true" className="size-4" />
@@ -256,7 +256,7 @@ export const ProjectsMenu = ({
           <div className="ml-4 border-l border-border pl-3">
             {invitations.map((invitation) => (
               <div key={invitation.projectId} className="py-2 text-xs">
-                <span>Приглашение: {invitation.project.name}</span>
+                <span>Invitation: {invitation.project.name}</span>
                 <button
                   className={actionClass}
                   type="button"
@@ -273,7 +273,7 @@ export const ProjectsMenu = ({
                         );
                     });
                   }}>
-                  Принять
+                  Accept
                 </button>
               </div>
             ))}
@@ -318,7 +318,7 @@ export const ProjectsMenu = ({
                           }
                         }}>
                         <DropdownMenuTrigger
-                          aria-label={`Действия проекта ${project.name}`}
+                          aria-label={`Project actions for ${project.name}`}
                           className="flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
                           <Ellipsis aria-hidden="true" className="size-4" />
                         </DropdownMenuTrigger>
@@ -388,7 +388,7 @@ export const ProjectsMenu = ({
                                   setInviteEmail('');
                                   setError('');
                                 }}>
-                                Пригласить участника
+                                Invite member
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 closeOnClick={false}
@@ -398,14 +398,14 @@ export const ProjectsMenu = ({
                                   setError('');
                                   setShowForm(true);
                                 }}>
-                                Переименовать
+                                Rename
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 variant="destructive"
                                 disabled={busy}
                                 closeOnClick={false}
                                 onClick={() => setArchiving(project.id)}>
-                                В архив
+                                Archive
                               </DropdownMenuItem>
                             </>
                           )}
@@ -438,10 +438,10 @@ export const ProjectsMenu = ({
                               />
                               <span className="truncate">
                                 {page === 'calendar'
-                                  ? 'Календарь'
+                                  ? 'Calendar'
                                   : page === 'tasks'
-                                    ? 'Задачи'
-                                    : 'Чат'}
+                                    ? 'Tasks'
+                                    : 'Chat'}
                               </span>
                             </Link>
                           </li>
