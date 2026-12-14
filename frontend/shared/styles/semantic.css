@@ -192,6 +192,41 @@ html[data-theme='red'] {
   --pomodoro-button-hover-foreground: var(--primary-foreground);
 }
 
+html[data-theme='custom'] {
+  --background: color-mix(in srgb, var(--custom-theme-color) 15%, #e8eaed);
+  --foreground: color-mix(in srgb, var(--custom-theme-color) 20%, black);
+  --card: color-mix(in srgb, var(--custom-theme-color) 8%, #f5f6f7);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: color-mix(in srgb, var(--custom-theme-color) 50%, black);
+  --primary-foreground: white;
+  --secondary: color-mix(in srgb, var(--custom-theme-color) 28%, #d7dade);
+  --secondary-foreground: var(--foreground);
+  --muted: color-mix(in srgb, var(--custom-theme-color) 22%, #dfe1e4);
+  --muted-foreground: color-mix(in srgb, var(--custom-theme-color) 25%, #555);
+  --accent: color-mix(in srgb, var(--custom-theme-color) 30%, #d7dade);
+  --accent-foreground: var(--foreground);
+  --muted-background: color-mix(
+    in srgb,
+    var(--custom-theme-color) 18%,
+    #e1e3e6
+  );
+  --sidebar: color-mix(in srgb, var(--custom-theme-color) 28%, #d9dce0);
+  --border: color-mix(in srgb, var(--custom-theme-color) 40%, #969ba2);
+  --input: var(--border);
+  --ring: color-mix(in srgb, var(--custom-theme-color) 65%, black);
+  --pomodoro-button: var(--primary);
+  --pomodoro-button-foreground: var(--primary-foreground);
+  --pomodoro-button-hover: color-mix(
+    in srgb,
+    var(--primary) 84%,
+    var(--background)
+  );
+  --pomodoro-button-hover-foreground: var(--primary-foreground);
+  color-scheme: light;
+}
+
 html[data-theme='yellow'] {
   --theme-hue: 95;
   --background: oklch(0.975 0.02 95);

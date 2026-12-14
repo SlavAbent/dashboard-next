@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'react-day-picker/style.css';
+@import 'react-color-palette/css';
 
 @import './theme.css';
 @import './semantic.css';

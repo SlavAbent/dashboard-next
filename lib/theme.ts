@@ -5,7 +5,13 @@ export const themes = [
   'yellow',
   'green',
   'red',
+  'custom',
 ] as const;
+
+export const defaultCustomColor = '#7c3aed';
+
+export const isCustomColor = (value: unknown): value is string =>
+  typeof value === 'string' && /^#[\da-f]{6}$/i.test(value);
 
 export type Theme = (typeof themes)[number];
 
